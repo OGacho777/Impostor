@@ -1,0 +1,2191 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Impostor — Party Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Georgian:wght@500;700;900&family=Noto+Sans+Georgian:wght@400;500;600;700&family=Noto+Sans+JP:wght@500;700;900&family=Inter:wght@400;500;600;700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0a0a0c;
+    --panel:#161113;
+    --panel-2:#1f171a;
+    --line: rgba(255,80,70,0.14);
+    --paper:#f0e4e2;
+    --paper-dim:#a68c8a;
+    --gold:#e0332a;
+    --gold-dim:#8f211c;
+    --danger:#ff4d3d;
+    --safe:#7a3a36;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      radial-gradient(600px 400px at 15% -10%, rgba(224,51,42,0.14), transparent 60%),
+      radial-gradient(500px 500px at 110% 20%, rgba(140,20,15,0.14), transparent 55%),
+      var(--ink);
+    color:var(--paper);
+    font-family:'Noto Sans Georgian', 'Inter', 'Noto Sans JP', sans-serif;
+    min-height:100%;
+    display:flex;
+    justify-content:center;
+    overflow-x:hidden;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001s !important; transition-duration:0.001s !important;}
+  }
+  #app{
+    width:100%;
+    max-width:480px;
+    min-height:100vh;
+    padding:28px 20px 40px;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+  }
+  .lang-btn{
+    position:fixed;
+    top:16px; left:16px;
+    width:42px; height:42px;
+    border-radius:11px;
+    background:rgba(20,15,16,0.9);
+    border:1px solid var(--line);
+    color:var(--paper);
+    font-size:19px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    z-index:50;
+    backdrop-filter:blur(6px);
+  }
+  .lang-btn:active{background:rgba(224,51,42,0.18);}
+  .lang-btn svg{width:22px; height:22px; fill:var(--paper);}
+
+  .rules-btn{
+    position:fixed;
+    top:16px; right:16px;
+    width:42px; height:42px;
+    border-radius:11px;
+    background:rgba(20,15,16,0.9);
+    border:1px solid var(--line);
+    color:var(--gold);
+    font-family:'Noto Serif Georgian', 'Inter', serif;
+    font-weight:700;
+    font-size:19px;
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    z-index:50;
+    backdrop-filter:blur(6px);
+  }
+  .rules-btn:active{background:rgba(224,51,42,0.18);}
+
+  .lang-menu-backdrop{
+    position:fixed; inset:0;
+    z-index:55;
+  }
+  .lang-menu{
+    position:fixed;
+    top:64px; left:16px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:8px;
+    z-index:56;
+    display:grid;
+    grid-template-columns:repeat(2, 1fr);
+    gap:6px;
+    box-shadow:0 14px 36px rgba(0,0,0,0.55);
+    min-width:168px;
+  }
+  .lang-chip{
+    flex-shrink:0;
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:0.04em;
+    padding:9px 10px;
+    border-radius:10px;
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    color:var(--paper-dim);
+    cursor:pointer;
+    text-align:center;
+  }
+  .lang-chip.on{
+    background:var(--gold);
+    color:#1a0605;
+    border-color:var(--gold);
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.22em;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin:0 0 6px;
+  }
+  h1.brand{
+    font-family:'Noto Serif Georgian', 'Inter', serif;
+    font-weight:900;
+    font-size:40px;
+    line-height:1.02;
+    margin:0 0 4px;
+    letter-spacing:-0.01em;
+  }
+  .tagline{
+    color:var(--paper-dim);
+    font-size:14.5px;
+    margin:0 0 22px;
+    line-height:1.5;
+  }
+  h2.section-title{
+    font-family:'Noto Serif Georgian', 'Inter', serif;
+    font-weight:700;
+    font-size:19px;
+    margin:0 0 14px;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  h2.section-title .num{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--gold);
+    font-size:13px;
+  }
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:18px;
+  }
+  .mode-tabs{
+    display:flex;
+    gap:8px;
+    background:var(--panel-2);
+    border-radius:12px;
+    padding:5px;
+    margin-bottom:22px;
+  }
+  .mode-tab{
+    flex:1;
+    text-align:center;
+    padding:11px 8px;
+    border-radius:9px;
+    font-size:14px;
+    font-weight:600;
+    color:var(--paper-dim);
+    cursor:pointer;
+    user-select:none;
+  }
+  .mode-tab.on{
+    background:var(--gold);
+    color:#1a0605;
+  }
+  .mode-tab .sub{
+    display:block;
+    font-size:11px;
+    font-weight:400;
+    margin-top:2px;
+    opacity:0.8;
+  }
+  .stepper{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    background:var(--panel-2);
+    border-radius:12px;
+    padding:6px;
+  }
+  .stepper button{
+    width:44px; height:44px;
+    border-radius:9px;
+    border:none;
+    background:transparent;
+    color:var(--paper);
+    font-size:20px;
+    cursor:pointer;
+  }
+  .stepper button:active{background:rgba(224,51,42,0.18);}
+  .stepper .val{
+    font-family:'JetBrains Mono', monospace;
+    font-size:20px;
+    font-weight:700;
+  }
+  .player-row{
+    display:flex;
+    gap:8px;
+    margin-bottom:8px;
+    align-items:center;
+  }
+  .player-row input{
+    flex:1;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:11px 12px;
+    color:var(--paper);
+    font-family:inherit;
+    font-size:15px;
+  }
+  .player-row input:focus{outline:2px solid var(--gold); outline-offset:1px;}
+  .custom-input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:10px;
+    padding:11px 12px;
+    color:var(--paper);
+    font-family:inherit;
+    font-size:14px;
+    resize:vertical;
+  }
+  .custom-input:focus{outline:2px solid var(--gold); outline-offset:1px;}
+  .player-row .idx{
+    font-family:'JetBrains Mono', monospace;
+    color:var(--paper-dim);
+    font-size:12px;
+    width:20px;
+    text-align:center;
+  }
+  .player-row .rm{
+    background:transparent;
+    border:none;
+    color:var(--danger);
+    font-size:18px;
+    cursor:pointer;
+    width:32px;
+  }
+  .add-player{
+    width:100%;
+    background:transparent;
+    border:1px dashed var(--line);
+    border-radius:10px;
+    color:var(--gold);
+    padding:11px;
+    font-family:inherit;
+    font-size:14px;
+    cursor:pointer;
+    margin-top:4px;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    color:var(--paper-dim);
+    padding:9px 14px;
+    border-radius:999px;
+    font-size:13.5px;
+    cursor:pointer;
+    user-select:none;
+    transition:all .15s ease;
+  }
+  .chip.on{
+    border-color:var(--gold-dim);
+    background:rgba(224,51,42,0.14);
+    color:var(--gold);
+  }
+  .toggle-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .toggle-row .lbl{font-size:14.5px;}
+  .toggle-row .sub{font-size:12px; color:var(--paper-dim); margin-top:2px;}
+  .switch{
+    width:46px; height:26px;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:999px;
+    position:relative;
+    cursor:pointer;
+    flex-shrink:0;
+  }
+  .switch .knob{
+    position:absolute;
+    top:2px; left:2px;
+    width:20px; height:20px;
+    border-radius:999px;
+    background:var(--paper-dim);
+    transition:transform .18s ease, background .18s ease;
+  }
+  .switch.on{border-color:var(--gold-dim);}
+  .switch.on .knob{transform:translateX(20px); background:var(--gold);}
+  .primary-btn{
+    width:100%;
+    background:var(--gold);
+    color:#1a0605;
+    border:none;
+    border-radius:14px;
+    padding:16px;
+    font-family:'Noto Serif Georgian', 'Inter', serif;
+    font-weight:700;
+    font-size:17px;
+    cursor:pointer;
+    margin-top:6px;
+  }
+  .primary-btn:disabled{
+    background:var(--panel-2);
+    color:var(--paper-dim);
+    cursor:not-allowed;
+  }
+  .primary-btn:active:not(:disabled){transform:scale(0.99);}
+  .ghost-btn{
+    width:100%;
+    background:transparent;
+    color:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:14px;
+    font-family:inherit;
+    font-size:15px;
+    cursor:pointer;
+    margin-top:10px;
+  }
+  .warn{
+    font-size:12.5px;
+    color:var(--danger);
+    margin-top:8px;
+    min-height:16px;
+  }
+  .help-p{
+    margin:0; font-size:13.5px; color:var(--paper-dim); line-height:1.6;
+  }
+
+  /* ---- PASS SCREEN ---- */
+  .pass-wrap{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:20px 0;
+  }
+  .progress-dots{
+    display:flex;
+    gap:6px;
+    margin-bottom:26px;
+  }
+  .progress-dots span{
+    width:7px; height:7px;
+    border-radius:999px;
+    background:var(--panel-2);
+  }
+  .progress-dots span.done{background:var(--gold-dim);}
+  .progress-dots span.active{background:var(--gold);}
+
+  .seal-card{
+    width:100%;
+    max-width:320px;
+    aspect-ratio: 3/4;
+    perspective:1400px;
+    margin-bottom:20px;
+    animation:cardIn .45s cubic-bezier(.2,.7,.3,1) both;
+  }
+  @keyframes cardIn{
+    from{opacity:0; transform:translateY(16px) scale(0.95);}
+    to{opacity:1; transform:translateY(0) scale(1);}
+  }
+  .seal-inner{
+    position:relative;
+    width:100%; height:100%;
+    transition:transform .6s cubic-bezier(.2,.7,.3,1.05);
+    transform-style:preserve-3d;
+  }
+  .seal-inner.flipped{transform:rotateY(180deg);}
+  .seal-face{
+    position:absolute; inset:0;
+    backface-visibility:hidden;
+    border-radius:20px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:26px;
+    border:1px solid var(--line);
+  }
+  .seal-front{
+    background:
+      repeating-linear-gradient(135deg, rgba(237,230,214,0.03) 0 2px, transparent 2px 14px),
+      var(--panel);
+    cursor:pointer;
+  }
+  .seal-inner.flipped .seal-front{ pointer-events:none; }
+  .seal-inner:not(.flipped) .seal-back{ pointer-events:none; }
+  .seal-front .wax{
+    width:64px; height:64px;
+    border-radius:999px;
+    background:radial-gradient(circle at 35% 30%, #ff5c4d, var(--gold-dim));
+    display:flex; align-items:center; justify-content:center;
+    font-size:26px;
+    margin-bottom:18px;
+    box-shadow:0 6px 18px rgba(224,51,42,0.25);
+  }
+  .seal-front .to{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:var(--paper-dim);
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .seal-front .name{
+    font-family:'Noto Serif Georgian', 'Inter', serif;
+    font-weight:700;
+    font-size:26px;
+    margin-bottom:14px;
+  }
+  .seal-front .hint{
+    font-size:13px;
+    color:var(--paper-dim);
+  }
+  .seal-back{
+    transform:rotateY(180deg);
+    background:var(--panel);
+    text-align:center;
+  }
+  .seal-back.is-impostor{background:linear-gradient(180deg, rgba(193,67,43,0.16), var(--panel) 55%);}
+  .seal-back .role-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:var(--paper-dim);
+    text-transform:uppercase;
+    margin-bottom:14px;
+  }
+  .seal-back .word{
+    font-family:'Noto Serif Georgian', 'Inter', 'Noto Sans JP', serif;
+    font-weight:900;
+    font-size:32px;
+    line-height:1.15;
+    margin-bottom:10px;
+    animation:wordSpin .6s cubic-bezier(.2,.6,.25,1) both;
+  }
+  @keyframes wordSpin{
+    0%{opacity:0; transform:rotate(-220deg) scale(0.4);}
+    65%{opacity:1; transform:rotate(12deg) scale(1.08);}
+    85%{transform:rotate(-4deg) scale(0.98);}
+    100%{opacity:1; transform:rotate(0deg) scale(1);}
+  }
+  .seal-back.is-impostor .word{color:var(--danger);}
+  .seal-back .desc{
+    font-size:13.5px;
+    color:var(--paper-dim);
+    max-width:220px;
+  }
+  .detective-note{
+    margin-top:14px;
+    padding:10px 14px;
+    background:rgba(224,51,42,0.12);
+    border:1px solid var(--gold-dim);
+    border-radius:10px;
+    font-size:12px;
+    line-height:1.5;
+    color:var(--gold);
+    max-width:220px;
+  }
+  .pass-caption{
+    font-size:13px;
+    color:var(--paper-dim);
+    margin-bottom:16px;
+    min-height:18px;
+  }
+
+  /* ---- DISCUSSION / RESULTS ---- */
+  .center-wrap{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+  }
+  .big-icon{font-size:44px; margin-bottom:16px;}
+  .center-wrap h2{
+    font-family:'Noto Serif Georgian', 'Inter', serif;
+    font-size:22px;
+    margin:0 0 10px;
+  }
+  .center-wrap p{
+    color:var(--paper-dim);
+    font-size:14.5px;
+    line-height:1.6;
+    max-width:320px;
+    margin:0 0 22px;
+  }
+  .qr-overlay{
+    position:fixed; inset:0;
+    background:rgba(10,12,16,0.94);
+    z-index:120;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:32px;
+    text-align:center;
+    cursor:pointer;
+    animation:zoomFadeIn .22s ease both;
+  }
+  @keyframes zoomFadeIn{
+    from{opacity:0;}
+    to{opacity:1;}
+  }
+  .qr-box{
+    background:#fff;
+    padding:20px;
+    border-radius:16px;
+    margin-bottom:18px;
+    animation:zoomWordIn .3s cubic-bezier(.2,.7,.3,1.15) both;
+  }
+  @keyframes zoomWordIn{
+    from{opacity:0; transform:scale(0.85);}
+    to{opacity:1; transform:scale(1);}
+  }
+  .qr-caption{
+    color:var(--paper-dim);
+    font-size:13px;
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.04em;
+  }
+  .vote-card{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:22px;
+    margin-bottom:20px;
+    animation:cardIn .45s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .vote-question{
+    font-family:'Noto Serif Georgian', 'Inter', 'Noto Sans JP', serif;
+    font-weight:700;
+    font-size:19px;
+    margin-bottom:16px;
+  }
+  .vote-options{
+    display:flex;
+    flex-direction:column;
+    gap:8px;
+  }
+  .vote-option{
+    width:100%;
+    text-align:left;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--paper);
+    padding:13px 16px;
+    border-radius:12px;
+    font-family:inherit;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .vote-option:active{background:rgba(224,51,42,0.18); border-color:var(--gold-dim);}
+  .timer-box{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:18px;
+    margin-bottom:22px;
+  }
+  .timer-text{
+    font-family:'JetBrains Mono', monospace;
+    font-size:34px;
+    font-weight:700;
+    color:var(--paper);
+    margin-bottom:10px;
+  }
+  .timer-track{
+    width:100%;
+    height:6px;
+    background:var(--panel-2);
+    border-radius:999px;
+    overflow:hidden;
+    margin-bottom:14px;
+  }
+  .timer-fill{
+    height:100%;
+    background:var(--gold);
+    border-radius:999px;
+    transition:width 1s linear;
+  }
+  .timer-controls{
+    display:flex;
+    gap:8px;
+  }
+  .timer-btn{
+    margin-top:0;
+    flex:1;
+    padding:10px;
+    font-size:13px;
+  }
+  .discuss-question-box{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--gold-dim);
+    border-radius:16px;
+    padding:20px;
+    margin-bottom:22px;
+  }
+  .discuss-question-box .dq-label{
+    font-family:'JetBrains Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.18em;
+    color:var(--gold);
+    text-transform:uppercase;
+    margin-bottom:10px;
+  }
+  .discuss-question-box .dq-text{
+    font-family:'Noto Serif Georgian', 'Inter', 'Noto Sans JP', serif;
+    font-weight:700;
+    font-size:19px;
+    line-height:1.4;
+    color:var(--paper);
+  }
+  .roster{
+    width:100%;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:6px;
+    margin-bottom:20px;
+  }
+  .roster-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:13px 14px;
+    border-bottom:1px solid var(--line);
+  }
+  .roster-row:last-child{border-bottom:none;}
+  .roster-row .rname{font-size:14.5px; font-weight:600;}
+  .roster-row .rrole{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    padding:4px 10px;
+    border-radius:999px;
+  }
+  .rrole.imp{background:rgba(193,67,43,0.18); color:#e07e6b;}
+  .rrole.safe{background:rgba(79,122,99,0.20); color:#8fc7ab;}
+
+  footer.credit{
+    text-align:center;
+    color:var(--paper-dim);
+    font-size:11.5px;
+    margin-top:auto;
+    padding-top:24px;
+    font-family:'JetBrains Mono', monospace;
+    letter-spacing:0.04em;
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ============ CONTENT: categories, questions, ui strings per language ============ */
+const LANGS = ['ka','ru','en','de','fr','es','ja'];
+const LANG_LABEL = {ka:'ქარ',ru:'РУС',en:'EN',de:'DE',fr:'FR',es:'ES',ja:'日本語'};
+
+const CATEGORY_KEYS = ['animals','food','professions','places','sports','objects','nature','transport','clothing','technology','instruments','space','furniture'];
+
+const CATEGORIES = {
+  ka:{
+    animals:{label:'ცხოველები', words:['ლომი','ვეფხვი','სპილო','ჟირაფი','დათვი','მგელი','მელა','კურდღელი','ცხენი','ძროხა','ღორი','თხა','იხვი','დელფინი','გველი','კატა','მაიმუნი','კენგურუ','ბუ','პინგვინი','ზებრა','ნიანგი','არწივი','კუ','ციყვი']},
+    food:{label:'საკვები', words:['პიცა','სუში','ყველი','შოკოლადი','ნაყინი','თაფლი','პური','სოკო','ბანანი','ვაშლი','ყურძენი','ყავა','ჩაი','ღვინო','სუპი','მაკარონი','სალათი','კვერცხი','საზამთრო','ტორტი','ფორთოხალი','მარწყვი','ბრინჯი','ქათამი','თევზი']},
+    professions:{label:'პროფესიები', words:['ექიმი','მასწავლებელი','პოლიციელი','მზარეული','მხატვარი','მუსიკოსი','მძღოლი','ხუროთმოძღვარი','მეხანძრე','პილოტი','ადვოკატი','ჟურნალისტი','ფერმერი','გამყიდველი','მეფუტკრე','ინჟინერი','მეცნიერი','მსახიობი','ფოტოგრაფი','ოფიციანტი','ექთანი','სტომატოლოგი','მოსამართლე','ჯარისკაცი','სპორტსმენი']},
+    places:{label:'ადგილები', words:['ტაძარი','ბაზარი','სკოლა','საავადმყოფო','აეროპორტი','სანაპირო','მთა','ტყე','სტადიონი','კინოთეატრი','ბიბლიოთეკა','პარკი','ბაღი','ვულკანი','კუნძული','მუზეუმი','ეკლესია','უდაბნო','ციხესიმაგრე','ხიდი','ფერმა','ნავსადგური','ზოოპარკი','შუქურა','სასახლე']},
+    sports:{label:'სპორტი', words:['ფეხბურთი','კალათბურთი','კრივი','ჭადრაკი','ცურვა','სირბილი','თხილამურები','ჭიდაობა','ფრენბურთი','ველოსპორტი','ჩოგბურთი','ჰანდბოლი','გოლფი','სერფინგი','მშვილდოსნობა','ნიჩბოსნობა','ბადმინტონი','რაგბი','ბეისბოლი','კარატე','ტანვარჯიში','სკეიტბორდინგი']},
+    objects:{label:'ნივთები', words:['ქოლგა','სათვალე','საათი','გასაღები','სარკე','სანთელი','წიგნი','ჩანთა','ტელეფონი','ბალიში','საწერკალამი','ქუდი','ქამარი','ვაზა','სკამი','კამერა','საფულე','ზურგჩანთა','მაკრატელი','ლამპა','ბეჭედი','ყელსაბამი','საბანი','პირსახოცი','ჯაგრისი']},
+    nature:{label:'ბუნება', words:['წვიმა','თოვლი','ცისარტყელა','ელვა','ქარიშხალი','ვარსკვლავი','მთვარე','მზე','ღრუბელი','ნისლი','ტბა','მდინარე','წყალვარდნილი','ქვიშა','მყინვარი','ოკეანე','ხეობა','გამოქვაბული','მეტეორი','მიწისძვრა','ქარი','ცუნამი','ზვავი','გვალვა','მოქცევა']},
+    transport:{label:'ტრანსპორტი', words:['მანქანა','ველოსიპედი','მატარებელი','თვითმფრინავი','გემი','ავტობუსი','მოტოციკლი','ტაქსი','მეტრო','ვერტმფრენი','სკუტერი','ბორანი','სატვირთო მანქანა','ტრამვაი','წყალქვეშა ნავი','რაკეტა','საბაგირო','იალქნიანი ნავი','საჰაერო ბუშტი','კანოე','იახტა','ფურგონი']},
+    clothing:{label:'ტანსაცმელი', words:['პერანგი','შარვალი','კაბა','ფეხსაცმელი','ქურთუკი','ქუდი','წინდები','შარფი','ხელთათმანი','ქვედაბოლო','სვიტერი','პალტო','ჰალსტუხი','ჯინსი','შორტები','ჩექმები','კოსტიუმი']},
+    technology:{label:'ტექნოლოგია', words:['კომპიუტერი','სმარტფონი','ტაბლეტი','ყურსასმენები','ტელევიზორი','რობოტი','ინტერნეტი','ბატარეა','კლავიატურა','დინამიკი','დრონი','პრინტერი','მაუსი','დამტენი','მიკროფონი','ვებკამერა','როუტერი']},
+    instruments:{label:'მუსიკალური ინსტრუმენტები', words:['გიტარა','პიანინო','ვიოლინო','დრამი','საყვირი','ფლეიტა','საქსოფონი','ჩელო','არფა','აკორდეონი','კლარნეტი','უკულელე']},
+    space:{label:'კოსმოსი', words:['პლანეტა','გალაქტიკა','ასტრონავტი','კოსმოსური ხომალდი','კომეტა','თანამგზავრი','შავი ხვრელი','ტელესკოპი','ასტეროიდი','უცხოპლანეტელი','ნისლეული','მარსი']},
+    furniture:{label:'ავეჯი', words:['მაგიდა','საწოლი','დივანი','კარადა','თარო','საწერი მაგიდა','უჯრა','სტელაჟი','სკამი','ტაბურეტი','ფარდა','ხალიჩა']}
+  },
+  ru:{
+    animals:{label:'Животные', words:['Лев','Тигр','Слон','Жираф','Медведь','Волк','Лиса','Кролик','Лошадь','Корова','Свинья','Коза','Утка','Дельфин','Змея','Кошка','Обезьяна','Кенгуру','Сова','Пингвин','Зебра','Крокодил','Орёл','Черепаха','Белка']},
+    food:{label:'Еда', words:['Пицца','Суши','Сыр','Шоколад','Мороженое','Мёд','Хлеб','Гриб','Банан','Яблоко','Виноград','Кофе','Чай','Вино','Суп','Паста','Салат','Яйцо','Арбуз','Торт','Апельсин','Клубника','Рис','Курица','Рыба']},
+    professions:{label:'Профессии', words:['Врач','Учитель','Полицейский','Повар','Художник','Музыкант','Водитель','Архитектор','Пожарный','Пилот','Адвокат','Журналист','Фермер','Продавец','Пчеловод','Инженер','Учёный','Актёр','Фотограф','Официант','Медсестра','Стоматолог','Судья','Солдат','Спортсмен']},
+    places:{label:'Места', words:['Храм','Рынок','Школа','Больница','Аэропорт','Пляж','Гора','Лес','Стадион','Кинотеатр','Библиотека','Парк','Сад','Вулкан','Остров','Музей','Церковь','Пустыня','Замок','Мост','Ферма','Порт','Зоопарк','Маяк','Дворец']},
+    sports:{label:'Спорт', words:['Футбол','Баскетбол','Бокс','Шахматы','Плавание','Бег','Лыжи','Борьба','Волейбол','Велоспорт','Теннис','Гандбол','Гольф','Сёрфинг','Стрельба из лука','Гребля','Бадминтон','Регби','Бейсбол','Карате','Гимнастика','Скейтбординг']},
+    objects:{label:'Предметы', words:['Зонт','Очки','Часы','Ключ','Зеркало','Свеча','Книга','Сумка','Телефон','Подушка','Ручка','Шляпа','Ремень','Ваза','Стул','Камера','Кошелёк','Рюкзак','Ножницы','Лампа','Кольцо','Ожерелье','Одеяло','Полотенце','Щётка']},
+    nature:{label:'Природа', words:['Дождь','Снег','Радуга','Молния','Гроза','Звезда','Луна','Солнце','Облако','Туман','Озеро','Река','Водопад','Песок','Ледник','Океан','Долина','Пещера','Метеор','Землетрясение','Ветер','Цунами','Лавина','Засуха','Прилив']},
+    transport:{label:'Транспорт', words:['Машина','Велосипед','Поезд','Самолёт','Корабль','Автобус','Мотоцикл','Такси','Метро','Вертолёт','Самокат','Паром','Грузовик','Трамвай','Подводная лодка','Ракета','Канатная дорога','Парусник','Воздушный шар','Каноэ','Яхта','Фургон']},
+    clothing:{label:'Одежда', words:['Рубашка','Штаны','Платье','Обувь','Куртка','Шляпа','Носки','Шарф','Перчатки','Юбка','Свитер','Пальто','Галстук','Джинсы','Шорты','Ботинки','Костюм']},
+    technology:{label:'Технологии', words:['Компьютер','Смартфон','Планшет','Наушники','Телевизор','Робот','Интернет','Батарея','Клавиатура','Колонка','Дрон','Принтер','Мышь','Зарядное устройство','Микрофон','Веб-камера','Роутер']},
+    instruments:{label:'Музыкальные инструменты', words:['Гитара','Пианино','Скрипка','Барабаны','Труба','Флейта','Саксофон','Виолончель','Арфа','Аккордеон','Кларнет','Укулеле']},
+    space:{label:'Космос', words:['Планета','Галактика','Космонавт','Космический корабль','Комета','Спутник','Чёрная дыра','Телескоп','Астероид','Инопланетянин','Туманность','Марс']},
+    furniture:{label:'Мебель', words:['Стол','Кровать','Диван','Шкаф','Полка','Письменный стол','Ящик','Стеллаж','Скамья','Табурет','Занавеска','Ковёр']}
+  },
+  en:{
+    animals:{label:'Animals', words:['Lion','Tiger','Elephant','Giraffe','Bear','Wolf','Fox','Rabbit','Horse','Cow','Pig','Goat','Duck','Dolphin','Snake','Cat','Monkey','Kangaroo','Owl','Penguin','Zebra','Crocodile','Eagle','Turtle','Squirrel']},
+    food:{label:'Food', words:['Pizza','Sushi','Cheese','Chocolate','Ice cream','Honey','Bread','Mushroom','Banana','Apple','Grapes','Coffee','Tea','Wine','Soup','Pasta','Salad','Egg','Watermelon','Cake','Orange','Strawberry','Rice','Chicken','Fish']},
+    professions:{label:'Professions', words:['Doctor','Teacher','Police officer','Chef','Artist','Musician','Driver','Architect','Firefighter','Pilot','Lawyer','Journalist','Farmer','Salesperson','Beekeeper','Engineer','Scientist','Actor','Photographer','Waiter','Nurse','Dentist','Judge','Soldier','Athlete']},
+    places:{label:'Places', words:['Temple','Market','School','Hospital','Airport','Beach','Mountain','Forest','Stadium','Cinema','Library','Park','Garden','Volcano','Island','Museum','Church','Desert','Castle','Bridge','Farm','Harbor','Zoo','Lighthouse','Palace']},
+    sports:{label:'Sports', words:['Football','Basketball','Boxing','Chess','Swimming','Running','Skiing','Wrestling','Volleyball','Cycling','Tennis','Handball','Golf','Surfing','Archery','Rowing','Badminton','Rugby','Baseball','Karate','Gymnastics','Skateboarding']},
+    objects:{label:'Objects', words:['Umbrella','Glasses','Watch','Key','Mirror','Candle','Book','Bag','Phone','Pillow','Pen','Hat','Belt','Vase','Chair','Camera','Wallet','Backpack','Scissors','Lamp','Ring','Necklace','Blanket','Towel','Brush']},
+    nature:{label:'Nature', words:['Rain','Snow','Rainbow','Lightning','Storm','Star','Moon','Sun','Cloud','Fog','Lake','River','Waterfall','Sand','Glacier','Ocean','Valley','Cave','Meteor','Earthquake','Wind','Tsunami','Avalanche','Drought','Tide']},
+    transport:{label:'Vehicles', words:['Car','Bicycle','Train','Airplane','Ship','Bus','Motorcycle','Taxi','Subway','Helicopter','Scooter','Ferry','Truck','Tram','Submarine','Rocket','Cable car','Sailboat','Hot air balloon','Canoe','Yacht','Van']},
+    clothing:{label:'Clothing', words:['Shirt','Pants','Dress','Shoes','Jacket','Hat','Socks','Scarf','Gloves','Skirt','Sweater','Coat','Tie','Jeans','Shorts','Boots','Suit']},
+    technology:{label:'Technology', words:['Computer','Smartphone','Tablet','Headphones','Television','Robot','Internet','Battery','Keyboard','Speaker','Drone','Printer','Mouse','Charger','Microphone','Webcam','Router']},
+    instruments:{label:'Instruments', words:['Guitar','Piano','Violin','Drums','Trumpet','Flute','Saxophone','Cello','Harp','Accordion','Clarinet','Ukulele']},
+    space:{label:'Space', words:['Planet','Galaxy','Astronaut','Spaceship','Comet','Satellite','Black hole','Telescope','Asteroid','Alien','Nebula','Mars']},
+    furniture:{label:'Furniture', words:['Table','Bed','Sofa','Wardrobe','Shelf','Desk','Drawer','Bookcase','Bench','Stool','Curtain','Rug']}
+  },
+  de:{
+    animals:{label:'Tiere', words:['Löwe','Tiger','Elefant','Giraffe','Bär','Wolf','Fuchs','Kaninchen','Pferd','Kuh','Schwein','Ziege','Ente','Delfin','Schlange','Katze','Affe','Känguru','Eule','Pinguin','Zebra','Krokodil','Adler','Schildkröte','Eichhörnchen']},
+    food:{label:'Essen', words:['Pizza','Sushi','Käse','Schokolade','Eis','Honig','Brot','Pilz','Banane','Apfel','Trauben','Kaffee','Tee','Wein','Suppe','Pasta','Salat','Ei','Wassermelone','Kuchen','Orange','Erdbeere','Reis','Hähnchen','Fisch']},
+    professions:{label:'Berufe', words:['Arzt','Lehrer','Polizist','Koch','Künstler','Musiker','Fahrer','Architekt','Feuerwehrmann','Pilot','Anwalt','Journalist','Bauer','Verkäufer','Imker','Ingenieur','Wissenschaftler','Schauspieler','Fotograf','Kellner','Krankenschwester','Zahnarzt','Richter','Soldat','Sportler']},
+    places:{label:'Orte', words:['Tempel','Markt','Schule','Krankenhaus','Flughafen','Strand','Berg','Wald','Stadion','Kino','Bibliothek','Park','Garten','Vulkan','Insel','Museum','Kirche','Wüste','Schloss','Brücke','Bauernhof','Hafen','Zoo','Leuchtturm','Palast']},
+    sports:{label:'Sport', words:['Fußball','Basketball','Boxen','Schach','Schwimmen','Laufen','Skifahren','Ringen','Volleyball','Radfahren','Tennis','Handball','Golf','Surfen','Bogenschießen','Rudern','Badminton','Rugby','Baseball','Karate','Turnen','Skateboarding']},
+    objects:{label:'Gegenstände', words:['Regenschirm','Brille','Uhr','Schlüssel','Spiegel','Kerze','Buch','Tasche','Telefon','Kissen','Stift','Hut','Gürtel','Vase','Stuhl','Kamera','Geldbörse','Rucksack','Schere','Lampe','Ring','Halskette','Decke','Handtuch','Bürste']},
+    nature:{label:'Natur', words:['Regen','Schnee','Regenbogen','Blitz','Sturm','Stern','Mond','Sonne','Wolke','Nebel','See','Fluss','Wasserfall','Sand','Gletscher','Ozean','Tal','Höhle','Meteor','Erdbeben','Wind','Tsunami','Lawine','Dürre','Gezeiten']},
+    transport:{label:'Fahrzeuge', words:['Auto','Fahrrad','Zug','Flugzeug','Schiff','Bus','Motorrad','Taxi','U-Bahn','Hubschrauber','Roller','Fähre','Lastwagen','Straßenbahn','U-Boot','Rakete','Seilbahn','Segelboot','Heißluftballon','Kanu','Jacht','Van']},
+    clothing:{label:'Kleidung', words:['Hemd','Hose','Kleid','Schuhe','Jacke','Hut','Socken','Schal','Handschuhe','Rock','Pullover','Mantel','Krawatte','Jeans','Shorts','Stiefel','Anzug']},
+    technology:{label:'Technologie', words:['Computer','Smartphone','Tablet','Kopfhörer','Fernseher','Roboter','Internet','Batterie','Tastatur','Lautsprecher','Drohne','Drucker','Maus','Ladegerät','Mikrofon','Webcam','Router']},
+    instruments:{label:'Instrumente', words:['Gitarre','Klavier','Geige','Schlagzeug','Trompete','Flöte','Saxophon','Cello','Harfe','Akkordeon','Klarinette','Ukulele']},
+    space:{label:'Weltraum', words:['Planet','Galaxie','Astronaut','Raumschiff','Komet','Satellit','Schwarzes Loch','Teleskop','Asteroid','Außerirdischer','Nebel','Mars']},
+    furniture:{label:'Möbel', words:['Tisch','Bett','Sofa','Kleiderschrank','Regal','Schreibtisch','Schublade','Bücherregal','Bank','Hocker','Vorhang','Teppich']}
+  },
+  fr:{
+    animals:{label:'Animaux', words:['Lion','Tigre','Éléphant','Girafe','Ours','Loup','Renard','Lapin','Cheval','Vache','Cochon','Chèvre','Canard','Dauphin','Serpent','Chat','Singe','Kangourou','Hibou','Pingouin','Zèbre','Crocodile','Aigle','Tortue','Écureuil']},
+    food:{label:'Nourriture', words:['Pizza','Sushi','Fromage','Chocolat','Glace','Miel','Pain','Champignon','Banane','Pomme','Raisin','Café','Thé','Vin','Soupe','Pâtes','Salade','Œuf','Pastèque','Gâteau','Orange','Fraise','Riz','Poulet','Poisson']},
+    professions:{label:'Métiers', words:['Médecin','Enseignant','Policier','Chef cuisinier','Artiste','Musicien','Chauffeur','Architecte','Pompier','Pilote','Avocat','Journaliste','Agriculteur','Vendeur','Apiculteur','Ingénieur','Scientifique','Acteur','Photographe','Serveur','Infirmier','Dentiste','Juge','Soldat','Athlète']},
+    places:{label:'Lieux', words:['Temple','Marché','École','Hôpital','Aéroport','Plage','Montagne','Forêt','Stade','Cinéma','Bibliothèque','Parc','Jardin','Volcan','Île','Musée','Église','Désert','Château','Pont','Ferme','Port','Zoo','Phare','Palais']},
+    sports:{label:'Sport', words:['Football','Basketball','Boxe','Échecs','Natation','Course','Ski','Lutte','Volleyball','Cyclisme','Tennis','Handball','Golf','Surf',"Tir à l'arc",'Aviron','Badminton','Rugby','Baseball','Karaté','Gymnastique','Skateboard']},
+    objects:{label:'Objets', words:['Parapluie','Lunettes','Montre','Clé','Miroir','Bougie','Livre','Sac','Téléphone','Oreiller','Stylo','Chapeau','Ceinture','Vase','Chaise','Appareil photo','Portefeuille','Sac à dos','Ciseaux','Lampe','Bague','Collier','Couverture','Serviette','Brosse']},
+    nature:{label:'Nature', words:['Pluie','Neige','Arc-en-ciel','Éclair','Orage','Étoile','Lune','Soleil','Nuage','Brouillard','Lac','Rivière','Cascade','Sable','Glacier','Océan','Vallée','Grotte','Météore','Tremblement de terre','Vent','Tsunami','Avalanche','Sécheresse','Marée']},
+    transport:{label:'Véhicules', words:['Voiture','Vélo','Train','Avion','Bateau','Bus','Moto','Taxi','Métro','Hélicoptère','Trottinette','Ferry','Camion','Tramway','Sous-marin','Fusée','Téléphérique','Voilier','Montgolfière','Canoë','Yacht','Camionnette']},
+    clothing:{label:'Vêtements', words:['Chemise','Pantalon','Robe','Chaussures','Veste','Chapeau','Chaussettes','Écharpe','Gants','Jupe','Pull','Manteau','Cravate','Jean','Short','Bottes','Costume']},
+    technology:{label:'Technologie', words:['Ordinateur','Smartphone','Tablette','Casque','Télévision','Robot','Internet','Batterie','Clavier','Haut-parleur','Drone','Imprimante','Souris','Chargeur','Microphone','Webcam','Routeur']},
+    instruments:{label:'Instruments', words:['Guitare','Piano','Violon','Batterie','Trompette','Flûte','Saxophone','Violoncelle','Harpe','Accordéon','Clarinette','Ukulélé']},
+    space:{label:'Espace', words:['Planète','Galaxie','Astronaute','Vaisseau spatial','Comète','Satellite','Trou noir','Télescope','Astéroïde','Extraterrestre','Nébuleuse','Mars']},
+    furniture:{label:'Meubles', words:['Table','Lit','Canapé','Armoire','Étagère','Bureau','Tiroir','Bibliothèque','Banc','Tabouret','Rideau','Tapis']}
+  },
+  es:{
+    animals:{label:'Animales', words:['León','Tigre','Elefante','Jirafa','Oso','Lobo','Zorro','Conejo','Caballo','Vaca','Cerdo','Cabra','Pato','Delfín','Serpiente','Gato','Mono','Canguro','Búho','Pingüino','Cebra','Cocodrilo','Águila','Tortuga','Ardilla']},
+    food:{label:'Comida', words:['Pizza','Sushi','Queso','Chocolate','Helado','Miel','Pan','Champiñón','Plátano','Manzana','Uvas','Café','Té','Vino','Sopa','Pasta','Ensalada','Huevo','Sandía','Pastel','Naranja','Fresa','Arroz','Pollo','Pescado']},
+    professions:{label:'Profesiones', words:['Médico','Profesor','Policía','Cocinero','Artista','Músico','Conductor','Arquitecto','Bombero','Piloto','Abogado','Periodista','Agricultor','Vendedor','Apicultor','Ingeniero','Científico','Actor','Fotógrafo','Camarero','Enfermero','Dentista','Juez','Soldado','Atleta']},
+    places:{label:'Lugares', words:['Templo','Mercado','Escuela','Hospital','Aeropuerto','Playa','Montaña','Bosque','Estadio','Cine','Biblioteca','Parque','Jardín','Volcán','Isla','Museo','Iglesia','Desierto','Castillo','Puente','Granja','Puerto','Zoológico','Faro','Palacio']},
+    sports:{label:'Deportes', words:['Fútbol','Baloncesto','Boxeo','Ajedrez','Natación','Carrera','Esquí','Lucha','Voleibol','Ciclismo','Tenis','Balonmano','Golf','Surf','Tiro con arco','Remo','Bádminton','Rugby','Béisbol','Kárate','Gimnasia','Monopatín']},
+    objects:{label:'Objetos', words:['Paraguas','Gafas','Reloj','Llave','Espejo','Vela','Libro','Bolso','Teléfono','Almohada','Bolígrafo','Sombrero','Cinturón','Jarrón','Silla','Cámara','Cartera','Mochila','Tijeras','Lámpara','Anillo','Collar','Manta','Toalla','Cepillo']},
+    nature:{label:'Naturaleza', words:['Lluvia','Nieve','Arcoíris','Rayo','Tormenta','Estrella','Luna','Sol','Nube','Niebla','Lago','Río','Cascada','Arena','Glaciar','Océano','Valle','Cueva','Meteoro','Terremoto','Viento','Tsunami','Avalancha','Sequía','Marea']},
+    transport:{label:'Vehículos', words:['Coche','Bicicleta','Tren','Avión','Barco','Autobús','Moto','Taxi','Metro','Helicóptero','Patinete','Ferry','Camión','Tranvía','Submarino','Cohete','Teleférico','Velero','Globo aerostático','Canoa','Yate','Furgoneta']},
+    clothing:{label:'Ropa', words:['Camisa','Pantalones','Vestido','Zapatos','Chaqueta','Sombrero','Calcetines','Bufanda','Guantes','Falda','Suéter','Abrigo','Corbata','Vaqueros','Pantalones cortos','Botas','Traje']},
+    technology:{label:'Tecnología', words:['Computadora','Smartphone','Tableta','Auriculares','Televisor','Robot','Internet','Batería','Teclado','Altavoz','Dron','Impresora','Ratón','Cargador','Micrófono','Cámara web','Router']},
+    instruments:{label:'Instrumentos', words:['Guitarra','Piano','Violín','Batería','Trompeta','Flauta','Saxofón','Violonchelo','Arpa','Acordeón','Clarinete','Ukelele']},
+    space:{label:'Espacio', words:['Planeta','Galaxia','Astronauta','Nave espacial','Cometa','Satélite','Agujero negro','Telescopio','Asteroide','Extraterrestre','Nebulosa','Marte']},
+    furniture:{label:'Muebles', words:['Mesa','Cama','Sofá','Armario','Estante','Escritorio','Cajón','Librero','Banco','Taburete','Cortina','Alfombra']}
+  },
+  ja:{
+    animals:{label:'動物', words:['ライオン','トラ','ゾウ','キリン','クマ','オオカミ','キツネ','ウサギ','ウマ','ウシ','ブタ','ヤギ','アヒル','イルカ','ヘビ','ネコ','サル','カンガルー','フクロウ','ペンギン','シマウマ','ワニ','ワシ','カメ','リス']},
+    food:{label:'食べ物', words:['ピザ','寿司','チーズ','チョコレート','アイスクリーム','はちみつ','パン','キノコ','バナナ','りんご','ぶどう','コーヒー','紅茶','ワイン','スープ','パスタ','サラダ','卵','スイカ','ケーキ','オレンジ','いちご','米','鶏肉','魚']},
+    professions:{label:'職業', words:['医者','教師','警察官','シェフ','芸術家','音楽家','運転手','建築家','消防士','パイロット','弁護士','ジャーナリスト','農家','販売員','養蜂家','エンジニア','科学者','俳優','写真家','ウェイター','看護師','歯科医','裁判官','兵士','運動選手']},
+    places:{label:'場所', words:['寺院','市場','学校','病院','空港','ビーチ','山','森','スタジアム','映画館','図書館','公園','庭園','火山','島','博物館','教会','砂漠','城','橋','農場','港','動物園','灯台','宮殿']},
+    sports:{label:'スポーツ', words:['サッカー','バスケットボール','ボクシング','チェス','水泳','ランニング','スキー','レスリング','バレーボール','サイクリング','テニス','ハンドボール','ゴルフ','サーフィン','アーチェリー','ボート','バドミントン','ラグビー','野球','空手','体操','スケートボード']},
+    objects:{label:'物', words:['傘','メガネ','時計','鍵','鏡','ろうそく','本','バッグ','電話','枕','ペン','帽子','ベルト','花瓶','椅子','カメラ','財布','リュック','はさみ','ランプ','指輪','ネックレス','毛布','タオル','ブラシ']},
+    nature:{label:'自然', words:['雨','雪','虹','稲妻','嵐','星','月','太陽','雲','霧','湖','川','滝','砂','氷河','海洋','谷','洞窟','隕石','地震','風','津波','雪崩','干ばつ','潮']},
+    transport:{label:'乗り物', words:['車','自転車','電車','飛行機','船','バス','バイク','タクシー','地下鉄','ヘリコプター','キックボード','フェリー','トラック','路面電車','潜水艦','ロケット','ロープウェイ','ヨット','熱気球','カヌー','クルーザー','バン']},
+    clothing:{label:'衣類', words:['シャツ','ズボン','ドレス','靴','ジャケット','帽子','靴下','マフラー','手袋','スカート','セーター','コート','ネクタイ','ジーンズ','ショートパンツ','ブーツ','スーツ']},
+    technology:{label:'テクノロジー', words:['コンピューター','スマートフォン','タブレット','ヘッドフォン','テレビ','ロボット','インターネット','バッテリー','キーボード','スピーカー','ドローン','プリンター','マウス','充電器','マイク','ウェブカメラ','ルーター']},
+    instruments:{label:'楽器', words:['ギター','ピアノ','バイオリン','ドラム','トランペット','フルート','サックス','チェロ','ハープ','アコーディオン','クラリネット','ウクレレ']},
+    space:{label:'宇宙', words:['惑星','銀河','宇宙飛行士','宇宙船','彗星','衛星','ブラックホール','望遠鏡','小惑星','宇宙人','星雲','火星']},
+    furniture:{label:'家具', words:['テーブル','ベッド','ソファ','タンス','棚','机','引き出し','本棚','ベンチ','スツール','カーテン','ラグ']}
+  }
+};
+
+const QUESTION_SETS = {
+  ka:[
+    {common:'რომელია შენი საყვარელი სეზონი?', liar:'რომელი სეზონი გძულს ყველაზე მეტად?'},
+    {common:'სად ისვენებდი ბოლოს?', liar:'სად გინდა წახვიდე დასასვენებლად?'},
+    {common:'რა არის შენი საყვარელი კერძი?', liar:'რომელ კერძს ვერ იტან?'},
+    {common:'ვინ არის შენი საყვარელი სუპერგმირი?', liar:'რომელი სუპერგმირი გგონია ყველაზე უსარგებლო?'},
+    {common:'რომელი ქვეყანა გინდა ესტუმრო?', liar:'რომელ ქვეყანაში არასდროს წახვიდოდი?'},
+    {common:'რა არის შენი საყვარელი ფერი?', liar:'რომელი ფერი გძულს ყველაზე მეტად?'},
+    {common:'როგორ გამოიყურება შენთვის იდეალური შაბათი?', liar:'როგორ გამოიყურება შენთვის ყველაზე ცუდი დღე?'},
+    {common:'რომელია საუკეთესო ფილმი, რაც გინახია?', liar:'რომელია ყველაზე ცუდი ფილმი, რაც გინახია?'},
+    {common:'რას იზამდი, ლოტოში რომ მოგებულიყავი?', liar:'რას იზამდი შენი ცხოვრების უკანასკნელ დღეს?'},
+    {common:'რომელია შენი საყვარელი სიმღერა ახლა?', liar:'რომელი სიმღერა გაღიზიანებს ყველაზე მეტად?'},
+    {common:'რა გინდოდა გამხდარიყავი ბავშვობაში?', liar:'რისი გახდომის შიში გქონდა ბავშვობაში?'},
+    {common:'რომელია საუკეთესო საჩუქარი, რაც გინახია?', liar:'რომელია ყველაზე უცნაური საჩუქარი, რაც გინახია?'},
+    {common:'რომელი ცხოველი გინდოდა გქონდეს სახლში?', liar:'რომელი ცხოველისა გეშინოდა ბავშვობაში?'},
+    {common:'რომელი ქალაქია შენი საყვარელი?', liar:'რომელ ქალაქში არასდროს იცხოვრებდი?'},
+    {common:'რომელი წიგნი წაგიკითხავს ბოლოს?', liar:'რომელი წიგნი ვერასდროს დაასრულე?'},
+    {common:'რას აკეთებ თავისუფალ დროს ყველაზე ხშირად?', liar:'რას აკეთებდი, რომ დროს ვერასდროს იშოვიდი?'},
+    {common:'ვინ არის ადამიანი, ვისაც ყველაზე მეტად ენდობი?', liar:'ვისგან მიიღე ყველაზე ცუდი რჩევა?'},
+    {common:'რომელი უცხო ენის სწავლა გინდა?', liar:'რომელი საგანი გძულდა სკოლაში?'},
+    {common:'რომელია შენი საოცნებო სამსახური?', liar:'რომელ სამსახურს არასდროს აირჩევდი?'},
+    {common:'რომელი მუსიკის ჟანრი გიყვარს ყველაზე მეტად?', liar:'რომელი მუსიკის ჟანრი გღიზიანებს ყველაზე მეტად?'},
+    {common:'რა არის საუკეთესო რჩევა, რაც ოდესმე მიგიცია?', liar:'რა არის ყველაზე ცუდი რჩევა, რაც ოდესმე მიგიცია?'},
+    {common:'როგორ ისვენებ ყველაზე კარგად?', liar:'რა გაბრაზებს ყველაზე მეტად?'},
+    {common:'ვინ იყო შენი საუკეთესო მეგობარი ბავშვობაში?', liar:'ვინ იყო შენი მთავარი მეტოქე ბავშვობაში?'},
+    {common:'რომელია ყველაზე ლამაზი ადგილი, რაც გინახავს?', liar:'რომელია ყველაზე მოსაწყენი ადგილი, რაც გინახავს?'},
+    {common:'რომელი უნარის დაუფლება გინდა?', liar:'რომელი უნარის სწავლა არასდროს გინდოდა?'}
+  ],
+  ru:[
+    {common:'Какое твоё любимое время года?', liar:'Какое время года ты ненавидишь больше всего?'},
+    {common:'Куда ты ездил(а) в последний отпуск?', liar:'Куда бы ты хотел(а) поехать в отпуск?'},
+    {common:'Какая твоя любимая еда?', liar:'Какую еду ты терпеть не можешь?'},
+    {common:'Кто твой любимый супергерой?', liar:'Какой супергерой, по-твоему, самый бесполезный?'},
+    {common:'Какую страну ты хотел(а) бы посетить?', liar:'В какую страну ты бы никогда не поехал(а)?'},
+    {common:'Какой твой любимый цвет?', liar:'Какой цвет ты ненавидишь больше всего?'},
+    {common:'Как выглядит твоя идеальная суббота?', liar:'Как выглядит твой худший день?'},
+    {common:'Какой лучший фильм, который ты видел(а)?', liar:'Какой худший фильм, который ты видел(а)?'},
+    {common:'Что бы ты сделал(а), если бы выиграл(а) в лотерею?', liar:'Что бы ты сделал(а) в последний день своей жизни?'},
+    {common:'Какая твоя любимая песня сейчас?', liar:'Какая песня раздражает тебя больше всего?'},
+    {common:'Кем ты хотел(а) стать в детстве?', liar:'Кем ты боялся(ась) стать в детстве?'},
+    {common:'Какой лучший подарок, который ты получал(а)?', liar:'Какой самый странный подарок, который ты получал(а)?'},
+    {common:'Какое животное ты хотел(а) бы завести дома?', liar:'Какого животного ты боялся(ась) в детстве?'},
+    {common:'Какой твой любимый город?', liar:'В каком городе ты бы никогда не стал(а) жить?'},
+    {common:'Какую книгу ты читал(а) последней?', liar:'Какую книгу ты так и не смог(ла) дочитать?'},
+    {common:'Что ты чаще всего делаешь в свободное время?', liar:'На что тебе вечно не хватает времени?'},
+    {common:'Кому ты доверяешь больше всего?', liar:'От кого ты получил(а) худший совет?'},
+    {common:'Какой иностранный язык ты хотел(а) бы выучить?', liar:'Какой школьный предмет ты ненавидел(а) больше всего?'},
+    {common:'Какая у тебя работа мечты?', liar:'На какую работу ты бы никогда не согласился(ась)?'},
+    {common:'Какой музыкальный жанр ты любишь больше всего?', liar:'Какой музыкальный жанр раздражает тебя больше всего?'},
+    {common:'Какой лучший совет ты когда-либо давал(а)?', liar:'Какой худший совет ты когда-либо давал(а)?'},
+    {common:'Как ты лучше всего расслабляешься?', liar:'Что раздражает тебя больше всего?'},
+    {common:'Кто был твоим лучшим другом в детстве?', liar:'Кто был твоим главным соперником в детстве?'},
+    {common:'Какое самое красивое место ты посещал(а)?', liar:'Какое самое разочаровывающее место ты посещал(а)?'},
+    {common:'Каким навыком ты хотел(а) бы овладеть?', liar:'Какой навык ты никогда не хотел(а) изучать?'}
+  ],
+  en:[
+    {common:"What's your favorite season?", liar:'Which season do you hate the most?'},
+    {common:'Where did you last go on vacation?', liar:'Where would you like to go on vacation?'},
+    {common:"What's your favorite food?", liar:"What food can't you stand?"},
+    {common:'Who is your favorite superhero?', liar:'Which superhero do you think is the most useless?'},
+    {common:'Which country would you like to visit?', liar:'Which country would you never visit?'},
+    {common:"What's your favorite color?", liar:'Which color do you hate the most?'},
+    {common:'What does your perfect Saturday look like?', liar:'What does your worst day look like?'},
+    {common:"What's the best movie you've ever seen?", liar:"What's the worst movie you've ever seen?"},
+    {common:'What would you do if you won the lottery?', liar:'What would you do on the last day of your life?'},
+    {common:"What's your favorite song right now?", liar:'Which song annoys you the most?'},
+    {common:'What did you want to be when you grew up?', liar:'What were you afraid of becoming as a kid?'},
+    {common:"What's the best gift you've ever received?", liar:"What's the strangest gift you've ever received?"},
+    {common:'What animal would you like to have as a pet?', liar:'What animal were you afraid of as a kid?'},
+    {common:"What's your favorite city?", liar:"What city would you never want to live in?"},
+    {common:'What was the last book you read?', liar:"What's a book you never managed to finish?"},
+    {common:'What do you usually do in your free time?', liar:"What do you never seem to have enough time for?"},
+    {common:'Who is the person you trust the most?', liar:"Who gave you the worst advice you've ever gotten?"},
+    {common:'What foreign language would you like to learn?', liar:'What school subject did you hate the most?'},
+    {common:"What's your dream job?", liar:'What job would you never want?'},
+    {common:"What's your favorite music genre?", liar:'What music genre annoys you the most?'},
+    {common:"What's the best advice you've ever given?", liar:"What's the worst advice you've ever given?"},
+    {common:'What helps you relax the most?', liar:'What stresses you out the most?'},
+    {common:'Who was your best friend as a kid?', liar:'Who was your biggest rival as a kid?'},
+    {common:"What's the most beautiful place you've visited?", liar:"What's the most disappointing place you've visited?"},
+    {common:'What skill would you like to master?', liar:'What skill did you never want to learn?'}
+  ],
+  de:[
+    {common:'Was ist deine Lieblingsjahreszeit?', liar:'Welche Jahreszeit hasst du am meisten?'},
+    {common:'Wo warst du zuletzt im Urlaub?', liar:'Wohin möchtest du gerne in den Urlaub fahren?'},
+    {common:'Was ist dein Lieblingsessen?', liar:'Welches Essen kannst du nicht ausstehen?'},
+    {common:'Wer ist dein Lieblingssuperheld?', liar:'Welcher Superheld ist deiner Meinung nach am nutzlosesten?'},
+    {common:'Welches Land möchtest du besuchen?', liar:'Welches Land würdest du niemals besuchen?'},
+    {common:'Was ist deine Lieblingsfarbe?', liar:'Welche Farbe hasst du am meisten?'},
+    {common:'Wie sieht dein perfekter Samstag aus?', liar:'Wie sieht dein schlimmster Tag aus?'},
+    {common:'Was ist der beste Film, den du je gesehen hast?', liar:'Was ist der schlechteste Film, den du je gesehen hast?'},
+    {common:'Was würdest du tun, wenn du im Lotto gewinnst?', liar:'Was würdest du am letzten Tag deines Lebens tun?'},
+    {common:'Was ist gerade dein Lieblingslied?', liar:'Welches Lied nervt dich am meisten?'},
+    {common:'Was wolltest du als Kind werden?', liar:'Wovor hattest du als Kind Angst, zu werden?'},
+    {common:'Was ist das beste Geschenk, das du je bekommen hast?', liar:'Was ist das seltsamste Geschenk, das du je bekommen hast?'},
+    {common:'Welches Tier hättest du gerne als Haustier?', liar:'Vor welchem Tier hattest du als Kind Angst?'},
+    {common:'Was ist deine Lieblingsstadt?', liar:'In welcher Stadt würdest du niemals leben wollen?'},
+    {common:'Welches Buch hast du zuletzt gelesen?', liar:'Welches Buch hast du nie zu Ende gelesen?'},
+    {common:'Was machst du meistens in deiner Freizeit?', liar:'Wofür fehlt dir immer die Zeit?'},
+    {common:'Wem vertraust du am meisten?', liar:'Von wem hast du den schlechtesten Rat bekommen?'},
+    {common:'Welche Fremdsprache möchtest du lernen?', liar:'Welches Schulfach hast du am meisten gehasst?'},
+    {common:'Was ist dein Traumjob?', liar:'Welchen Job würdest du niemals machen wollen?'},
+    {common:'Welches Musikgenre magst du am meisten?', liar:'Welches Musikgenre nervt dich am meisten?'},
+    {common:'Was ist der beste Rat, den du je gegeben hast?', liar:'Was ist der schlechteste Rat, den du je gegeben hast?'},
+    {common:'Wie entspannst du dich am besten?', liar:'Was stresst dich am meisten?'},
+    {common:'Wer war dein bester Freund als Kind?', liar:'Wer war dein größter Rivale als Kind?'},
+    {common:'Was ist der schönste Ort, den du besucht hast?', liar:'Was ist der enttäuschendste Ort, den du besucht hast?'},
+    {common:'Welche Fähigkeit möchtest du meistern?', liar:'Welche Fähigkeit wolltest du nie lernen?'}
+  ],
+  fr:[
+    {common:'Quelle est ta saison préférée ?', liar:'Quelle saison détestes-tu le plus ?'},
+    {common:'Où es-tu allé(e) en vacances la dernière fois ?', liar:'Où aimerais-tu partir en vacances ?'},
+    {common:'Quel est ton plat préféré ?', liar:'Quel plat ne supportes-tu pas ?'},
+    {common:'Qui est ton super-héros préféré ?', liar:'Quel super-héros trouves-tu le plus inutile ?'},
+    {common:'Quel pays aimerais-tu visiter ?', liar:'Quel pays ne visiterais-tu jamais ?'},
+    {common:'Quelle est ta couleur préférée ?', liar:'Quelle couleur détestes-tu le plus ?'},
+    {common:'À quoi ressemble ton samedi parfait ?', liar:'À quoi ressemble ta pire journée ?'},
+    {common:'Quel est le meilleur film que tu aies vu ?', liar:'Quel est le pire film que tu aies vu ?'},
+    {common:'Que ferais-tu si tu gagnais au loto ?', liar:'Que ferais-tu le dernier jour de ta vie ?'},
+    {common:'Quelle est ta chanson préférée en ce moment ?', liar:"Quelle chanson t'agace le plus ?"},
+    {common:'Que voulais-tu devenir enfant ?', liar:'Que craignais-tu de devenir enfant ?'},
+    {common:'Quel est le meilleur cadeau que tu aies reçu ?', liar:'Quel est le cadeau le plus étrange que tu aies reçu ?'},
+    {common:'Quel animal aimerais-tu avoir comme animal de compagnie ?', liar:'Quel animal te faisait peur enfant ?'},
+    {common:'Quelle est ta ville préférée ?', liar:'Dans quelle ville ne voudrais-tu jamais vivre ?'},
+    {common:'Quel est le dernier livre que tu as lu ?', liar:'Quel livre n\u2019as-tu jamais réussi à finir ?'},
+    {common:'Que fais-tu le plus souvent pendant ton temps libre ?', liar:'Pour quoi manques-tu toujours de temps ?'},
+    {common:'En qui as-tu le plus confiance ?', liar:'De qui as-tu reçu le pire conseil ?'},
+    {common:'Quelle langue étrangère aimerais-tu apprendre ?', liar:'Quelle matière détestais-tu le plus à l\u2019école ?'},
+    {common:'Quel est ton travail de rêve ?', liar:'Quel métier ne ferais-tu jamais ?'},
+    {common:'Quel genre de musique préfères-tu ?', liar:'Quel genre de musique t\u2019agace le plus ?'},
+    {common:'Quel est le meilleur conseil que tu aies donné ?', liar:'Quel est le pire conseil que tu aies donné ?'},
+    {common:'Comment te détends-tu le mieux ?', liar:'Qu\u2019est-ce qui te stresse le plus ?'},
+    {common:'Qui était ton meilleur ami d\u2019enfance ?', liar:'Qui était ton plus grand rival d\u2019enfance ?'},
+    {common:'Quel est le plus bel endroit que tu aies visité ?', liar:'Quel est l\u2019endroit le plus décevant que tu aies visité ?'},
+    {common:'Quelle compétence aimerais-tu maîtriser ?', liar:'Quelle compétence n\u2019as-tu jamais voulu apprendre ?'}
+  ],
+  es:[
+    {common:'¿Cuál es tu estación favorita?', liar:'¿Qué estación odias más?'},
+    {common:'¿A dónde fuiste de vacaciones la última vez?', liar:'¿A dónde te gustaría ir de vacaciones?'},
+    {common:'¿Cuál es tu comida favorita?', liar:'¿Qué comida no soportas?'},
+    {common:'¿Quién es tu superhéroe favorito?', liar:'¿Qué superhéroe crees que es el más inútil?'},
+    {common:'¿Qué país te gustaría visitar?', liar:'¿A qué país no irías nunca?'},
+    {common:'¿Cuál es tu color favorito?', liar:'¿Qué color odias más?'},
+    {common:'¿Cómo es tu sábado perfecto?', liar:'¿Cómo es tu peor día?'},
+    {common:'¿Cuál es la mejor película que has visto?', liar:'¿Cuál es la peor película que has visto?'},
+    {common:'¿Qué harías si ganaras la lotería?', liar:'¿Qué harías el último día de tu vida?'},
+    {common:'¿Cuál es tu canción favorita ahora mismo?', liar:'¿Qué canción te molesta más?'},
+    {common:'¿Qué querías ser de niño/a?', liar:'¿Qué temías convertirte de niño/a?'},
+    {common:'¿Cuál es el mejor regalo que has recibido?', liar:'¿Cuál es el regalo más extraño que has recibido?'},
+    {common:'¿Qué animal te gustaría tener como mascota?', liar:'¿A qué animal le tenías miedo de niño/a?'},
+    {common:'¿Cuál es tu ciudad favorita?', liar:'¿En qué ciudad no vivirías nunca?'},
+    {common:'¿Cuál fue el último libro que leíste?', liar:'¿Qué libro nunca lograste terminar?'},
+    {common:'¿Qué sueles hacer en tu tiempo libre?', liar:'¿Para qué nunca tienes suficiente tiempo?'},
+    {common:'¿En quién confías más?', liar:'¿De quién recibiste el peor consejo?'},
+    {common:'¿Qué idioma extranjero te gustaría aprender?', liar:'¿Qué materia odiabas más en la escuela?'},
+    {common:'¿Cuál es tu trabajo soñado?', liar:'¿Qué trabajo nunca aceptarías?'},
+    {common:'¿Cuál es tu género musical favorito?', liar:'¿Qué género musical te molesta más?'},
+    {common:'¿Cuál es el mejor consejo que has dado?', liar:'¿Cuál es el peor consejo que has dado?'},
+    {common:'¿Cómo te relajas mejor?', liar:'¿Qué te estresa más?'},
+    {common:'¿Quién fue tu mejor amigo de la infancia?', liar:'¿Quién fue tu mayor rival de la infancia?'},
+    {common:'¿Cuál es el lugar más bonito que has visitado?', liar:'¿Cuál es el lugar más decepcionante que has visitado?'},
+    {common:'¿Qué habilidad te gustaría dominar?', liar:'¿Qué habilidad nunca quisiste aprender?'}
+  ],
+  ja:[
+    {common:'好きな季節は?', liar:'一番嫌いな季節は?'},
+    {common:'最後に旅行に行ったのはどこ?', liar:'旅行に行きたい場所は?'},
+    {common:'好きな食べ物は?', liar:'苦手な食べ物は?'},
+    {common:'好きなスーパーヒーローは?', liar:'一番役に立たないと思うスーパーヒーローは?'},
+    {common:'訪れてみたい国は?', liar:'絶対に行きたくない国は?'},
+    {common:'好きな色は?', liar:'一番嫌いな色は?'},
+    {common:'理想の土曜日はどんな日?', liar:'最悪の一日はどんな日?'},
+    {common:'今まで見た中で一番良かった映画は?', liar:'今まで見た中で一番ひどかった映画は?'},
+    {common:'宝くじが当たったら何をする?', liar:'人生最後の日に何をする?'},
+    {common:'今のお気に入りの曲は?', liar:'一番うるさいと感じる曲は?'},
+    {common:'子供の頃なりたかったものは?', liar:'子供の頃、なることを恐れていたものは?'},
+    {common:'今までもらった一番嬉しかったプレゼントは?', liar:'今までもらった一番変なプレゼントは?'},
+    {common:'ペットにしたい動物は?', liar:'子供の頃怖かった動物は?'},
+    {common:'好きな街はどこ?', liar:'絶対に住みたくない街はどこ?'},
+    {common:'最後に読んだ本は何?', liar:'最後まで読み切れなかった本は?'},
+    {common:'自由な時間によくすることは?', liar:'いつも時間が足りないと感じることは?'},
+    {common:'一番信頼している人は誰?', liar:'一番ひどいアドバイスをくれたのは誰?'},
+    {common:'学んでみたい外国語は?', liar:'学校で一番嫌いだった科目は?'},
+    {common:'理想の仕事は何?', liar:'絶対にやりたくない仕事は?'},
+    {common:'一番好きな音楽のジャンルは?', liar:'一番苦手な音楽のジャンルは?'},
+    {common:'今まで誰かにあげた一番良いアドバイスは?', liar:'今まで誰かにあげた一番ひどいアドバイスは?'},
+    {common:'一番リラックスできる方法は?', liar:'一番ストレスを感じることは?'},
+    {common:'子供の頃の親友は誰だった?', liar:'子供の頃の一番のライバルは誰だった?'},
+    {common:'今まで行った中で一番美しい場所は?', liar:'今まで行った中で一番がっかりした場所は?'},
+    {common:'習得したいスキルは?', liar:'絶対に学びたくないスキルは?'}
+  ]
+};
+
+const UI = {
+  ka:{eyebrow:'წვეულების თამაში · 3+ მოთამაშე', brand:'თაღლითი',
+    taglineWord:'ყველას აქვს ერთი და იგივე სიტყვა. თაღლითს — არაფერი აქვს. გაარკვიე ვინ ტყუის.',
+    taglineQ:'ყველას ერთი და იგივე კითხვა ეკითხება. ერთს — სულ სხვა. გამოიცანით, ვის არ ერგო თქვენი კითხვა.',
+    tabWord:'სიტყვა', tabWordSub:'იპოვე თაღლითი', tabQ:'კითხვა', tabQSub:'იპოვე ტყუილის მთქმელი',
+    secPlayers:'მოთამაშეები', secImpWord:'თაღლითების რაოდენობა', secImpQ:'ტყუილის მთქმელების რაოდენობა',
+    secCats:'კატეგორიები', secHow:'როგორ ითამაშოთ', howText:'ბარათი არავის ეუბნება როლს — ყველა უბრალოდ ხედავს თავის კითხვას. პასუხის გაცემისას მიაქციეთ ყურადღება, ვისი პასუხი არ ეხამება დანარჩენებს.',
+    addPlayer:'+ მოთამაშის დამატება', namePh:'სახელი', playerDefault:'მოთამაშე',
+    needCat:'აირჩიე მინიმუმ ერთი კატეგორია', wordsAvail:'სიტყვა ხელმისაწვდომია', need3:'საჭიროა მინიმუმ 3 მოთამაშე',
+    hintLbl:'მინიშნება თაღლითისთვის', hintSub:'თაღლითი ხედავს კატეგორიის სახელს, თუმცა არა სიტყვას',
+    start:'თამაშის დაწყება', footer:'გადაეცემი მოწყობილობას რიგრიგობით',
+    passCaptionRevealed:'ნახე, დახურე, გადაეცი შემდეგს', passCaptionHand:'გადაეცი მოწყობილობა',
+    cardTo:'ბარათი ეკუთვნის', tapOpen:'დააჭირე გასახსნელად',
+    roleYouAre:'შენ ხარ', roleYourWord:'შენი სიტყვაა', roleYourQ:'შენი კითხვაა', impostorWord:'თაღლითი',
+    descImpHint:'კატეგორია', descImpHintEnd:'. მოისმინე დანარჩენები და ჩაერიე ისე, თითქოს იცი სიტყვა.',
+    descImpNoHint:'დანარჩენებმა იციან საერთო სიტყვა — შენ არა. ჩაერიე საუბარში ისე, რომ არავინ მიხვდეს.',
+    descCrew:'ერთი წინადადებით მიანიშნე სიტყვაზე, ისე რომ თაღლითმა ვერ გამოიცნოს.',
+    descQ:'დაიმახსოვრე კითხვა და დახურე ბარათი. განხილვისას უპასუხე ხმამაღლა, ერთი წინადადებით.',
+    zoomHint:'გადიდებისთვის შეეხე სიტყვას', tapClose:'შეეხე დასახურად',
+    nextPlayer:'დახურვა და შემდეგი', nextDiscuss:'დახურვა და დისკუსიაზე გადასვლა',
+    discussTitle:'დისკუსიის დრო', discussText:'თითოეულმა მოთამაშემ თანმიმდევრობით თქვას ერთი მინიშნება. შემდეგ ერთად გადაწყვიტეთ, ვინ ჰგონიათ თაღლითი.', revealBtn:'თაღლითის გამოვლენა', discussQLabel:'საერთო კითხვა — წაიკითხეთ ხმამაღლა', discussQBtn:'საერთო კითხვის გამოვლენა',
+    startVoteBtn:'ხმის მიცემის დაწყება', votingTitle:'ხმის მიცემა', votingQuestion:'ვინ გგონია, რომ არის?',
+    scoreboardTitle:'ანგარიში', scoreUnit:'ქულა', roundWinMsg:'გუნდმა დაიჭირა!', roundLoseMsg:'გაექცა დაუჭერელი!', voteResultsLabel:'ხმები:',
+    soundLbl:'ხმოვანი ეფექტები', soundSub:'შეხებას, ბრუნვას და გამოვლენას ხმა ექნება', vibrationLbl:'ვიბრაცია', vibrationSub:'შეხებაზე და გამოვლენაზე ტელეფონი აკანკალდება',
+    timerStartBtn:'დაწყება', timerPauseBtn:'პაუზა', timerResetBtn:'თავიდან',
+    customWordsLbl:'დაამატე შენი სიტყვები', customWordsPh:'მაგ. გიტარა, ყავა, ხიდი',
+    customQTitle:'დაამატე შენი კითხვა', customQCommonPh:'საერთო კითხვა', customQLiarPh:'ტყუილის მთქმელის კითხვა', customQAddBtn:'დამატება', timerDurationLbl:'დისკუსიის ხანგრძლივობა',
+    historyTitle:'ისტორია', statsPlayedUnit:'თამაში', statsOddUnit:'თაღლითად', statsCaughtUnit:'დაჭერილი', clearHistoryBtn:'ისტორიის გასუფთავება',
+    qrBtn:'QR კოდი გასაზიარებლად', qrTitle:'დაასკანერე ღილაკის გასახსნელად', qrCopyBtn:'ბმულის კოპირება', qrCopied:'დაკოპირდა!', qrOffline:'QR-ს გენერაციას სჭირდება ინტერნეტი. ბმული:',
+    specialRolesLbl:'სპეციალური როლები', specialRolesSub:'დაამატებს დეტექტივს, ვინც ფარულად გაიგებს ინფორმაციას ერთ მოთამაშეზე',
+    detectiveCardLabel:'🔍 ფარული ინფორმაცია', detectiveInfoIsOdd:'{name} სინამდვილეში თაღლითია.', detectiveInfoNotOdd:'{name} არ არის თაღლითი.', roleDetective:'დეტექტივი',
+    wordWas:'სიტყვა იყო:', qWas:'კითხვა იყო:', impWereMany:'თაღლითები იყვნენ:', impWereOne:'თაღლითი იყო:',
+    liarWereMany:'ტყუილის მთქმელები იყვნენ:', liarWereOne:'ტყუილის მთქმელი იყო:', theirCardSaid:'ბარათზე ეწერა',
+    roleImpostor:'თაღლითი', roleCrew:'გუნდში', roleLiar:'ტყუილის მთქმელი', roleTruth:'მართალი',
+    playAgain:'ახალი რაუნდი, იგივე მოთამაშეები', backSetup:'დაბრუნება პარამეტრებში',
+    secSettings:'პარამეტრები', rulesTitle:'თამაშის წესები', rulesToggle:'წესების ჩვენება',
+    rulesBody:'1. აირჩიეთ რეჟიმი — სიტყვა ან კითხვა.\n2. დაამატეთ 3-დან 10-მდე მოთამაშე და აირჩიეთ თაღლითების/ტყუილის მთქმელების რაოდენობა.\n3. სიტყვის რეჟიმში ყველას ერგება ერთი და იგივე სიტყვა, თაღლითს კი — არაფერი (ან მხოლოდ კატეგორია, თუ მინიშნება ჩართულია).\n4. კითხვის რეჟიმში ყველას ერგება ერთი კითხვა, ტყუილის მთქმელს კი — განსხვავებული.\n5. თითოეული მოთამაშე რიგრიგობით ხსნის ბარათს და ისევ ხურავს მას ისე, რომ დანარჩენებმა ვერ დაინახონ.\n6. დისკუსიის დროს ყველა იძლევა მინიშნებას, შემდეგ ერთად წყვეტთ ვინ არის თაღლითი/ტყუილის მთქმელი.',
+    catObjects:'ნივთები', catNature:'ბუნება', catTransport:'ტრანსპორტი'
+  },
+  ru:{eyebrow:'ИГРА ДЛЯ КОМПАНИИ · 3+ ИГРОКА', brand:'Обманщик',
+    taglineWord:'У всех одно и то же слово. У обманщика — никакого. Вычисли, кто врёт.',
+    taglineQ:'Всем задают один и тот же вопрос. Одному — другой. Угадайте, кому достался не тот вопрос.',
+    tabWord:'Слово', tabWordSub:'найди обманщика', tabQ:'Вопрос', tabQSub:'найди лжеца',
+    secPlayers:'Игроки', secImpWord:'Количество обманщиков', secImpQ:'Количество лжецов',
+    secCats:'Категории', secHow:'Как играть', howText:'Карточка никому не говорит роль — все просто видят свой вопрос. Отвечая, обратите внимание, чей ответ не сочетается с остальными.',
+    addPlayer:'+ Добавить игрока', namePh:'Имя', playerDefault:'Игрок',
+    needCat:'Выберите хотя бы одну категорию', wordsAvail:'слов доступно', need3:'Нужно минимум 3 игрока',
+    hintLbl:'Подсказка обманщику', hintSub:'Обманщик видит название категории, но не слово',
+    start:'Начать игру', footer:'Передавайте устройство по кругу',
+    passCaptionRevealed:'Посмотрели, закрыли, передали дальше', passCaptionHand:'Передайте устройство',
+    cardTo:'Карточка для', tapOpen:'Нажмите, чтобы открыть',
+    roleYouAre:'Ты —', roleYourWord:'Твоё слово', roleYourQ:'Твой вопрос', impostorWord:'Обманщик',
+    descImpHint:'Категория', descImpHintEnd:'. Послушай остальных и включись в разговор так, будто знаешь слово.',
+    descImpNoHint:'Остальные знают общее слово — ты нет. Включись в разговор так, чтобы никто не догадался.',
+    descCrew:'Одной фразой намекни на слово так, чтобы обманщик не догадался.',
+    descQ:'Запомни вопрос и закрой карточку. Во время обсуждения ответь вслух одной фразой.',
+    zoomHint:'Коснись слова для увеличения', tapClose:'Коснитесь, чтобы закрыть',
+    nextPlayer:'Закрыть и следующий', nextDiscuss:'Закрыть и перейти к обсуждению',
+    discussTitle:'Время обсуждения', discussText:'Пусть каждый игрок по очереди даст одну подсказку. Затем вместе решите, кто, по-вашему, обманщик.', revealBtn:'Раскрыть обманщика', discussQLabel:'Общий вопрос — прочитайте вслух', discussQBtn:'Раскрыть общий вопрос',
+    startVoteBtn:'Начать голосование', votingTitle:'Голосование', votingQuestion:'Кто, по-твоему, это?',
+    scoreboardTitle:'Счёт', scoreUnit:'очк.', roundWinMsg:'Команда поймала!', roundLoseMsg:'Ушли от наказания!', voteResultsLabel:'Голоса:',
+    soundLbl:'Звуковые эффекты', soundSub:'Нажатия, переворот карты и раскрытие будут со звуком', vibrationLbl:'Вибрация', vibrationSub:'Телефон завибрирует при нажатиях и раскрытии',
+    timerStartBtn:'Старт', timerPauseBtn:'Пауза', timerResetBtn:'Сброс',
+    customWordsLbl:'Добавь свои слова', customWordsPh:'напр. Гитара, Кофе, Мост',
+    customQTitle:'Добавь свой вопрос', customQCommonPh:'Общий вопрос', customQLiarPh:'Вопрос лжеца', customQAddBtn:'Добавить', timerDurationLbl:'Длительность обсуждения',
+    historyTitle:'История', statsPlayedUnit:'игр', statsOddUnit:'обманщиком', statsCaughtUnit:'поймали', clearHistoryBtn:'Очистить историю',
+    qrBtn:'QR-код для доступа', qrTitle:'Отсканируйте, чтобы открыть', qrCopyBtn:'Скопировать ссылку', qrCopied:'Скопировано!', qrOffline:'Для QR-кода нужен интернет. Ссылка:',
+    specialRolesLbl:'Особые роли', specialRolesSub:'Добавляет Детектива, который тайно узнаёт информацию об одном игроке',
+    detectiveCardLabel:'🔍 Секретная информация', detectiveInfoIsOdd:'{name} на самом деле обманщик.', detectiveInfoNotOdd:'{name} не обманщик.', roleDetective:'Детектив',
+    wordWas:'Слово было:', qWas:'Вопрос был:', impWereMany:'Обманщиками были:', impWereOne:'Обманщиком был(а):',
+    liarWereMany:'Лжецами были:', liarWereOne:'Лжецом был(а):', theirCardSaid:'на карточке было написано',
+    roleImpostor:'Обманщик', roleCrew:'В команде', roleLiar:'Лжец', roleTruth:'Честный',
+    playAgain:'Новый раунд, те же игроки', backSetup:'Назад к настройкам',
+    secSettings:'Настройки', rulesTitle:'Правила игры', rulesToggle:'Показать правила',
+    rulesBody:'1. Выберите режим — Слово или Вопрос.\n2. Добавьте от 3 до 10 игроков и выберите количество обманщиков/лжецов.\n3. В режиме "Слово" все получают одно и то же слово, а обманщик — ничего (или только категорию, если включена подсказка).\n4. В режиме "Вопрос" все получают один вопрос, а лжец — другой.\n5. Каждый игрок по очереди открывает карточку и снова закрывает её так, чтобы остальные не увидели.\n6. Во время обсуждения все дают подсказку, затем вместе решаете, кто обманщик/лжец.',
+    catObjects:'Предметы', catNature:'Природа', catTransport:'Транспорт'
+  },
+  en:{eyebrow:'PARTY GAME · 3+ PLAYERS', brand:'Impostor',
+    taglineWord:'Everyone gets the same word. The impostor gets nothing. Figure out who\u2019s faking it.',
+    taglineQ:'Everyone gets the same question. One person gets a different one. Work out whose answer doesn\u2019t match.',
+    tabWord:'Word', tabWordSub:'find the impostor', tabQ:'Question', tabQSub:'find the liar',
+    secPlayers:'Players', secImpWord:'Number of impostors', secImpQ:'Number of liars',
+    secCats:'Categories', secHow:'How to play', howText:'The card never states a role — everyone just sees their own question. While answering, listen for whose answer doesn\u2019t quite fit.',
+    addPlayer:'+ Add player', namePh:'Name', playerDefault:'Player',
+    needCat:'Pick at least one category', wordsAvail:'words available', need3:'Need at least 3 players',
+    hintLbl:'Hint for the impostor', hintSub:'The impostor sees the category name, but not the word',
+    start:'Start game', footer:'Pass the device around the circle',
+    passCaptionRevealed:'Read it, close it, pass it on', passCaptionHand:'Hand the device to',
+    cardTo:'Card for', tapOpen:'Tap to reveal',
+    roleYouAre:'You are', roleYourWord:'Your word is', roleYourQ:'Your question is', impostorWord:'the Impostor',
+    descImpHint:'Category', descImpHintEnd:'. Listen to the others and jump in as if you know the word.',
+    descImpNoHint:'Everyone else knows the shared word \u2014 you don\u2019t. Blend into the conversation so no one notices.',
+    descCrew:'Give a one-sentence clue about the word without giving it away to the impostor.',
+    descQ:'Memorize the question, then close the card. During discussion, answer it out loud in one sentence.',
+    zoomHint:'Tap the word to enlarge', tapClose:'Tap to close',
+    nextPlayer:'Close & next player', nextDiscuss:'Close & start discussion',
+    discussTitle:'Discussion time', discussText:'Each player gives one clue in turn. Then decide together who you think the impostor is.', revealBtn:'Reveal the impostor', discussQLabel:'Common question — read it aloud', discussQBtn:'Reveal the common question',
+    startVoteBtn:'Start voting', votingTitle:'Voting', votingQuestion:'Who do you think it is?',
+    scoreboardTitle:'Scoreboard', scoreUnit:'pts', roundWinMsg:'The crew caught them!', roundLoseMsg:'They got away with it!', voteResultsLabel:'Votes:',
+    soundLbl:'Sound effects', soundSub:'Taps, flips and reveals will make a sound', vibrationLbl:'Vibration', vibrationSub:'Your phone will buzz on taps and reveals',
+    timerStartBtn:'Start', timerPauseBtn:'Pause', timerResetBtn:'Reset',
+    customWordsLbl:'Add your own words', customWordsPh:'e.g. Guitar, Coffee, Bridge',
+    customQTitle:'Add your own question', customQCommonPh:'Common question', customQLiarPh:"Liar's question", customQAddBtn:'Add', timerDurationLbl:'Discussion length',
+    historyTitle:'History', statsPlayedUnit:'games', statsOddUnit:'as impostor', statsCaughtUnit:'caught', clearHistoryBtn:'Clear history',
+    qrBtn:'QR code to open this', qrTitle:'Scan to open', qrCopyBtn:'Copy link', qrCopied:'Copied!', qrOffline:'Generating a QR code needs internet. Link:',
+    specialRolesLbl:'Special roles', specialRolesSub:'Adds a Detective who secretly learns about one other player',
+    detectiveCardLabel:'🔍 Secret intel', detectiveInfoIsOdd:'{name} really is the impostor.', detectiveInfoNotOdd:'{name} is not the impostor.', roleDetective:'Detective',
+    wordWas:'The word was:', qWas:'The question was:', impWereMany:'The impostors were:', impWereOne:'The impostor was:',
+    liarWereMany:'The liars were:', liarWereOne:'The liar was:', theirCardSaid:'their card said',
+    roleImpostor:'Impostor', roleCrew:'Crew', roleLiar:'Liar', roleTruth:'Truthful',
+    playAgain:'New round, same players', backSetup:'Back to setup',
+    secSettings:'Settings', rulesTitle:'Game rules', rulesToggle:'Show rules',
+    rulesBody:'1. Choose a mode — Word or Question.\n2. Add 3 to 10 players and pick how many impostors/liars there are.\n3. In Word mode everyone gets the same word, and the impostor gets nothing (or just the category, if the hint is on).\n4. In Question mode everyone gets the same question, and the liar gets a different one.\n5. Each player takes turns opening the card and closing it again so no one else sees it.\n6. During discussion everyone gives a clue, then you decide together who the impostor/liar is.',
+    catObjects:'Objects', catNature:'Nature', catTransport:'Vehicles'
+  },
+  de:{eyebrow:'PARTYSPIEL · 3+ SPIELER', brand:'Hochstapler',
+    taglineWord:'Alle bekommen dasselbe Wort. Der Hochstapler bekommt keins. Finde heraus, wer bluffst.',
+    taglineQ:'Alle bekommen dieselbe Frage. Eine Person bekommt eine andere. Findet heraus, wessen Antwort nicht passt.',
+    tabWord:'Wort', tabWordSub:'finde den Hochstapler', tabQ:'Frage', tabQSub:'finde den Lügner',
+    secPlayers:'Spieler', secImpWord:'Anzahl Hochstapler', secImpQ:'Anzahl Lügner',
+    secCats:'Kategorien', secHow:'Spielregeln', howText:'Die Karte verrät nie die Rolle — jeder sieht nur seine eigene Frage. Achtet beim Antworten darauf, wessen Antwort nicht ganz passt.',
+    addPlayer:'+ Spieler hinzufügen', namePh:'Name', playerDefault:'Spieler',
+    needCat:'Wähle mindestens eine Kategorie', wordsAvail:'Wörter verfügbar', need3:'Mindestens 3 Spieler nötig',
+    hintLbl:'Hinweis für den Hochstapler', hintSub:'Der Hochstapler sieht den Kategorienamen, aber nicht das Wort',
+    start:'Spiel starten', footer:'Gerät im Kreis weitergeben',
+    passCaptionRevealed:'Gelesen, geschlossen, weitergeben', passCaptionHand:'Gerät weitergeben an',
+    cardTo:'Karte für', tapOpen:'Tippen zum Aufdecken',
+    roleYouAre:'Du bist', roleYourWord:'Dein Wort ist', roleYourQ:'Deine Frage ist', impostorWord:'der Hochstapler',
+    descImpHint:'Kategorie', descImpHintEnd:'. Hör den anderen zu und misch dich ein, als wüsstest du das Wort.',
+    descImpNoHint:'Alle anderen kennen das gemeinsame Wort \u2014 du nicht. Misch dich unauffällig ins Gespräch ein.',
+    descCrew:'Gib einen kurzen Hinweis auf das Wort, ohne es dem Hochstapler zu verraten.',
+    descQ:'Merke dir die Frage und schließe die Karte. Beantworte sie in der Diskussion laut in einem Satz.',
+    zoomHint:'Zum Vergrößern das Wort antippen', tapClose:'Zum Schließen tippen',
+    nextPlayer:'Schließen & nächster Spieler', nextDiscuss:'Schließen & Diskussion starten',
+    discussTitle:'Diskussionszeit', discussText:'Jeder Spieler gibt der Reihe nach einen Hinweis. Entscheidet dann gemeinsam, wer eurer Meinung nach der Hochstapler ist.', revealBtn:'Hochstapler aufdecken', discussQLabel:'Gemeinsame Frage — lest sie laut vor', discussQBtn:'Gemeinsame Frage aufdecken',
+    startVoteBtn:'Abstimmung starten', votingTitle:'Abstimmung', votingQuestion:'Wer ist es deiner Meinung nach?',
+    scoreboardTitle:'Punktestand', scoreUnit:'Pkt.', roundWinMsg:'Das Team hat sie erwischt!', roundLoseMsg:'Sie sind davongekommen!', voteResultsLabel:'Stimmen:',
+    soundLbl:'Soundeffekte', soundSub:'Tippen, Umdrehen und Aufdecken erzeugen einen Ton', vibrationLbl:'Vibration', vibrationSub:'Dein Handy vibriert beim Tippen und Aufdecken',
+    timerStartBtn:'Start', timerPauseBtn:'Pause', timerResetBtn:'Zurücksetzen',
+    customWordsLbl:'Füge eigene Wörter hinzu', customWordsPh:'z.B. Gitarre, Kaffee, Brücke',
+    customQTitle:'Füge eine eigene Frage hinzu', customQCommonPh:'Gemeinsame Frage', customQLiarPh:'Frage des Lügners', customQAddBtn:'Hinzufügen', timerDurationLbl:'Diskussionsdauer',
+    historyTitle:'Verlauf', statsPlayedUnit:'Spiele', statsOddUnit:'als Hochstapler', statsCaughtUnit:'erwischt', clearHistoryBtn:'Verlauf löschen',
+    qrBtn:'QR-Code zum Öffnen', qrTitle:'Zum Öffnen scannen', qrCopyBtn:'Link kopieren', qrCopied:'Kopiert!', qrOffline:'Für den QR-Code wird Internet benötigt. Link:',
+    specialRolesLbl:'Sonderrollen', specialRolesSub:'Fügt einen Detektiv hinzu, der heimlich etwas über einen anderen Spieler erfährt',
+    detectiveCardLabel:'🔍 Geheiminfo', detectiveInfoIsOdd:'{name} ist wirklich der Hochstapler.', detectiveInfoNotOdd:'{name} ist nicht der Hochstapler.', roleDetective:'Detektiv',
+    wordWas:'Das Wort war:', qWas:'Die Frage war:', impWereMany:'Die Hochstapler waren:', impWereOne:'Der Hochstapler war:',
+    liarWereMany:'Die Lügner waren:', liarWereOne:'Der Lügner war:', theirCardSaid:'auf der Karte stand',
+    roleImpostor:'Hochstapler', roleCrew:'Team', roleLiar:'Lügner', roleTruth:'Ehrlich',
+    playAgain:'Neue Runde, gleiche Spieler', backSetup:'Zurück zu den Einstellungen',
+    secSettings:'Einstellungen', rulesTitle:'Spielregeln', rulesToggle:'Regeln anzeigen',
+    rulesBody:'1. Wählt einen Modus — Wort oder Frage.\n2. Fügt 3 bis 10 Spieler hinzu und legt fest, wie viele Hochstapler/Lügner es gibt.\n3. Im Wort-Modus bekommen alle dasselbe Wort, der Hochstapler nichts (oder nur die Kategorie, wenn der Hinweis aktiviert ist).\n4. Im Frage-Modus bekommen alle dieselbe Frage, der Lügner eine andere.\n5. Jeder Spieler öffnet der Reihe nach die Karte und schließt sie wieder, ohne dass andere sie sehen.\n6. Bei der Diskussion gibt jeder einen Hinweis, dann entscheidet ihr gemeinsam, wer der Hochstapler/Lügner ist.',
+    catObjects:'Gegenstände', catNature:'Natur', catTransport:'Fahrzeuge'
+  },
+  fr:{eyebrow:'JEU DE SOIRÉE · 3+ JOUEURS', brand:'Imposteur',
+    taglineWord:'Tout le monde a le même mot. L\u2019imposteur n\u2019en a aucun. Devinez qui bluffe.',
+    taglineQ:'Tout le monde reçoit la même question. Une personne en reçoit une différente. Devinez qui ne répond pas comme les autres.',
+    tabWord:'Mot', tabWordSub:'trouvez l\u2019imposteur', tabQ:'Question', tabQSub:'trouvez le menteur',
+    secPlayers:'Joueurs', secImpWord:'Nombre d\u2019imposteurs', secImpQ:'Nombre de menteurs',
+    secCats:'Catégories', secHow:'Comment jouer', howText:'La carte ne révèle jamais le rôle — chacun voit simplement sa propre question. En répondant, repérez la réponse qui ne colle pas.',
+    addPlayer:'+ Ajouter un joueur', namePh:'Nom', playerDefault:'Joueur',
+    needCat:'Choisissez au moins une catégorie', wordsAvail:'mots disponibles', need3:'Il faut au moins 3 joueurs',
+    hintLbl:'Indice pour l\u2019imposteur', hintSub:'L\u2019imposteur voit le nom de la catégorie, mais pas le mot',
+    start:'Démarrer la partie', footer:'Faites circuler l\u2019appareil',
+    passCaptionRevealed:'Lu, fermé, passez à la suite', passCaptionHand:'Passez l\u2019appareil à',
+    cardTo:'Carte pour', tapOpen:'Touchez pour révéler',
+    roleYouAre:'Tu es', roleYourWord:'Ton mot est', roleYourQ:'Ta question est', impostorWord:'l\u2019Imposteur',
+    descImpHint:'Catégorie', descImpHintEnd:'. Écoute les autres et interviens comme si tu connaissais le mot.',
+    descImpNoHint:'Tout le monde connaît le mot commun \u2014 pas toi. Fonds-toi dans la conversation sans te faire remarquer.',
+    descCrew:'Donne un indice en une phrase sur le mot, sans le révéler à l\u2019imposteur.',
+    descQ:'Mémorise la question puis ferme la carte. Pendant la discussion, réponds-y à voix haute en une phrase.',
+    zoomHint:'Touchez le mot pour l\u2019agrandir', tapClose:'Touchez pour fermer',
+    nextPlayer:'Fermer et joueur suivant', nextDiscuss:'Fermer et lancer la discussion',
+    discussTitle:'Temps de discussion', discussText:'Chaque joueur donne un indice à tour de rôle. Décidez ensuite ensemble qui vous pensez être l\u2019imposteur.', revealBtn:'Révéler l\u2019imposteur', discussQLabel:'Question commune — lisez-la à voix haute', discussQBtn:'Révéler la question commune',
+    startVoteBtn:'Lancer le vote', votingTitle:'Vote', votingQuestion:'Qui penses-tu que c\u2019est ?',
+    scoreboardTitle:'Tableau des scores', scoreUnit:'pts', roundWinMsg:'L\u2019équipe l\u2019a démasqué !', roundLoseMsg:'Il/elle s\u2019en est tiré(e) !', voteResultsLabel:'Votes :',
+    soundLbl:'Effets sonores', soundSub:'Les tapotements, retournements et révélations émettront un son', vibrationLbl:'Vibration', vibrationSub:'Ton téléphone vibrera lors des tapotements et révélations',
+    timerStartBtn:'Démarrer', timerPauseBtn:'Pause', timerResetBtn:'Réinitialiser',
+    customWordsLbl:'Ajoute tes propres mots', customWordsPh:'ex. Guitare, Café, Pont',
+    customQTitle:'Ajoute ta propre question', customQCommonPh:'Question commune', customQLiarPh:'Question du menteur', customQAddBtn:'Ajouter', timerDurationLbl:'Durée de la discussion',
+    historyTitle:'Historique', statsPlayedUnit:'parties', statsOddUnit:'imposteur', statsCaughtUnit:'démasqué', clearHistoryBtn:'Effacer l\u2019historique',
+    qrBtn:'Code QR pour ouvrir', qrTitle:'Scanner pour ouvrir', qrCopyBtn:'Copier le lien', qrCopied:'Copié !', qrOffline:'Générer un code QR nécessite Internet. Lien :',
+    specialRolesLbl:'Rôles spéciaux', specialRolesSub:'Ajoute un Détective qui apprend secrètement quelque chose sur un autre joueur',
+    detectiveCardLabel:'🔍 Info secrète', detectiveInfoIsOdd:'{name} est vraiment l\u2019imposteur.', detectiveInfoNotOdd:'{name} n\u2019est pas l\u2019imposteur.', roleDetective:'Détective',
+    wordWas:'Le mot était :', qWas:'La question était :', impWereMany:'Les imposteurs étaient :', impWereOne:'L\u2019imposteur était :',
+    liarWereMany:'Les menteurs étaient :', liarWereOne:'Le menteur était :', theirCardSaid:'sa carte disait',
+    roleImpostor:'Imposteur', roleCrew:'Équipe', roleLiar:'Menteur', roleTruth:'Honnête',
+    playAgain:'Nouvelle manche, mêmes joueurs', backSetup:'Retour aux réglages',
+    secSettings:'Réglages', rulesTitle:'Règles du jeu', rulesToggle:'Afficher les règles',
+    rulesBody:'1. Choisissez un mode — Mot ou Question.\n2. Ajoutez 3 à 10 joueurs et choisissez le nombre d\u2019imposteurs/menteurs.\n3. En mode Mot, tout le monde reçoit le même mot, et l\u2019imposteur ne reçoit rien (ou juste la catégorie, si l\u2019indice est activé).\n4. En mode Question, tout le monde reçoit la même question, et le menteur en reçoit une différente.\n5. Chaque joueur ouvre la carte à tour de rôle et la referme sans que les autres la voient.\n6. Pendant la discussion, chacun donne un indice, puis vous décidez ensemble qui est l\u2019imposteur/menteur.',
+    catObjects:'Objets', catNature:'Nature', catTransport:'Véhicules'
+  },
+  es:{eyebrow:'JUEGO DE FIESTA · 3+ JUGADORES', brand:'Impostor',
+    taglineWord:'Todos tienen la misma palabra. El impostor no tiene ninguna. Descubre quién finge.',
+    taglineQ:'Todos reciben la misma pregunta. Una persona recibe otra distinta. Averigüen a quién no le encaja la respuesta.',
+    tabWord:'Palabra', tabWordSub:'encuentra al impostor', tabQ:'Pregunta', tabQSub:'encuentra al mentiroso',
+    secPlayers:'Jugadores', secImpWord:'Número de impostores', secImpQ:'Número de mentirosos',
+    secCats:'Categorías', secHow:'Cómo jugar', howText:'La tarjeta nunca revela el rol — cada uno solo ve su propia pregunta. Al responder, fíjense en quién no encaja con el resto.',
+    addPlayer:'+ Añadir jugador', namePh:'Nombre', playerDefault:'Jugador',
+    needCat:'Elige al menos una categoría', wordsAvail:'palabras disponibles', need3:'Se necesitan al menos 3 jugadores',
+    hintLbl:'Pista para el impostor', hintSub:'El impostor ve el nombre de la categoría, pero no la palabra',
+    start:'Empezar partida', footer:'Pasa el dispositivo en círculo',
+    passCaptionRevealed:'Leído, cerrado, pásalo', passCaptionHand:'Pasa el dispositivo a',
+    cardTo:'Tarjeta para', tapOpen:'Toca para revelar',
+    roleYouAre:'Eres', roleYourWord:'Tu palabra es', roleYourQ:'Tu pregunta es', impostorWord:'el Impostor',
+    descImpHint:'Categoría', descImpHintEnd:'. Escucha a los demás e intervén como si supieras la palabra.',
+    descImpNoHint:'Los demás conocen la palabra común \u2014 tú no. Mézclate en la conversación sin que nadie note nada.',
+    descCrew:'Da una pista de una frase sobre la palabra, sin delatarla ante el impostor.',
+    descQ:'Memoriza la pregunta y cierra la tarjeta. Durante la discusión, respóndela en voz alta en una frase.',
+    zoomHint:'Toca la palabra para ampliarla', tapClose:'Toca para cerrar',
+    nextPlayer:'Cerrar y siguiente jugador', nextDiscuss:'Cerrar y pasar a la discusión',
+    discussTitle:'Hora de discutir', discussText:'Cada jugador da una pista por turnos. Luego decidan juntos quién creen que es el impostor.', revealBtn:'Revelar al impostor', discussQLabel:'Pregunta común — léela en voz alta', discussQBtn:'Revelar la pregunta común',
+    startVoteBtn:'Iniciar votación', votingTitle:'Votación', votingQuestion:'¿Quién crees que es?',
+    scoreboardTitle:'Marcador', scoreUnit:'pts', roundWinMsg:'¡El equipo lo atrapó!', roundLoseMsg:'¡Se salió con la suya!', voteResultsLabel:'Votos:',
+    soundLbl:'Efectos de sonido', soundSub:'Los toques, giros y revelaciones sonarán', vibrationLbl:'Vibración', vibrationSub:'Tu teléfono vibrará al tocar y revelar',
+    timerStartBtn:'Iniciar', timerPauseBtn:'Pausa', timerResetBtn:'Reiniciar',
+    customWordsLbl:'Añade tus propias palabras', customWordsPh:'ej. Guitarra, Café, Puente',
+    customQTitle:'Añade tu propia pregunta', customQCommonPh:'Pregunta común', customQLiarPh:'Pregunta del mentiroso', customQAddBtn:'Añadir', timerDurationLbl:'Duración de la discusión',
+    historyTitle:'Historial', statsPlayedUnit:'partidas', statsOddUnit:'como impostor', statsCaughtUnit:'atrapado', clearHistoryBtn:'Borrar historial',
+    qrBtn:'Código QR para abrir', qrTitle:'Escanea para abrir', qrCopyBtn:'Copiar enlace', qrCopied:'¡Copiado!', qrOffline:'Generar un código QR necesita internet. Enlace:',
+    specialRolesLbl:'Roles especiales', specialRolesSub:'Añade un Detective que descubre en secreto algo sobre otro jugador',
+    detectiveCardLabel:'🔍 Información secreta', detectiveInfoIsOdd:'{name} realmente es el impostor.', detectiveInfoNotOdd:'{name} no es el impostor.', roleDetective:'Detective',
+    wordWas:'La palabra era:', qWas:'La pregunta era:', impWereMany:'Los impostores eran:', impWereOne:'El impostor era:',
+    liarWereMany:'Los mentirosos eran:', liarWereOne:'El mentiroso era:', theirCardSaid:'su tarjeta decía',
+    roleImpostor:'Impostor', roleCrew:'Equipo', roleLiar:'Mentiroso', roleTruth:'Sincero',
+    playAgain:'Nueva ronda, mismos jugadores', backSetup:'Volver a la configuración',
+    secSettings:'Ajustes', rulesTitle:'Reglas del juego', rulesToggle:'Mostrar reglas',
+    rulesBody:'1. Elige un modo — Palabra o Pregunta.\n2. Añade de 3 a 10 jugadores y elige cuántos impostores/mentirosos habrá.\n3. En el modo Palabra todos reciben la misma palabra, y el impostor no recibe nada (o solo la categoría, si la pista está activada).\n4. En el modo Pregunta todos reciben la misma pregunta, y el mentiroso recibe una distinta.\n5. Cada jugador abre la tarjeta por turnos y la vuelve a cerrar sin que los demás la vean.\n6. Durante la discusión todos dan una pista, luego deciden juntos quién es el impostor/mentiroso.',
+    catObjects:'Objetos', catNature:'Naturaleza', catTransport:'Vehículos'
+  },
+  ja:{eyebrow:'パーティーゲーム · 3人以上', brand:'インポスター',
+    taglineWord:'全員が同じ単語を持っています。インポスターだけ何も持っていません。誰が嘘をついているか見抜こう。',
+    taglineQ:'全員に同じ質問がされます。一人だけ違う質問です。答えが噛み合わない人を見つけよう。',
+    tabWord:'単語', tabWordSub:'インポスターを探す', tabQ:'質問', tabQSub:'嘘つきを探す',
+    secPlayers:'プレイヤー', secImpWord:'インポスターの人数', secImpQ:'嘘つきの人数',
+    secCats:'カテゴリー', secHow:'遊び方', howText:'カードは役割を教えません。全員が自分の質問を見るだけです。答えるとき、誰の答えが噛み合わないか注意して聞きましょう。',
+    addPlayer:'+ プレイヤーを追加', namePh:'名前', playerDefault:'プレイヤー',
+    needCat:'カテゴリーを1つ以上選んでください', wordsAvail:'語利用可能', need3:'3人以上必要です',
+    hintLbl:'インポスターへのヒント', hintSub:'インポスターにはカテゴリー名は見えますが、単語は見えません',
+    start:'ゲーム開始', footer:'端末を順番に回してください',
+    passCaptionRevealed:'確認したら閉じて、次の人へ', passCaptionHand:'端末を渡してください:',
+    cardTo:'カードの持ち主', tapOpen:'タップして開く',
+    roleYouAre:'あなたは', roleYourWord:'あなたの単語は', roleYourQ:'あなたの質問は', impostorWord:'インポスターです',
+    descImpHint:'カテゴリー', descImpHintEnd:'。他の人の話を聞いて、単語を知っているふりをして会話に参加しよう。',
+    descImpNoHint:'他の全員は共通の単語を知っています — あなただけ知りません。気づかれないように会話に溶け込みましょう。',
+    descCrew:'インポスターに単語がバレないよう、一言でヒントを出してください。',
+    descQ:'質問を覚えたらカードを閉じてください。話し合いのとき、声に出して一言で答えましょう。',
+    zoomHint:'単語をタップして拡大', tapClose:'タップして閉じる',
+    nextPlayer:'閉じて次のプレイヤーへ', nextDiscuss:'閉じて話し合いへ',
+    discussTitle:'話し合いの時間', discussText:'各プレイヤーが順番に一つずつヒントを出しましょう。その後、誰がインポスターだと思うか全員で話し合って決めましょう。', revealBtn:'インポスターを発表', discussQLabel:'共通の質問 — 声に出して読みましょう', discussQBtn:'共通の質問を表示',
+    startVoteBtn:'投票を始める', votingTitle:'投票', votingQuestion:'誰だと思いますか?',
+    scoreboardTitle:'スコア', scoreUnit:'pt', roundWinMsg:'チームが見破りました!', roundLoseMsg:'逃げ切られました!', voteResultsLabel:'投票結果:',
+    soundLbl:'効果音', soundSub:'タップ、めくり、公開のときに音が鳴ります', vibrationLbl:'バイブレーション', vibrationSub:'タップや公開の際にスマホが振動します',
+    timerStartBtn:'開始', timerPauseBtn:'一時停止', timerResetBtn:'リセット',
+    customWordsLbl:'自分の単語を追加', customWordsPh:'例: ギター, コーヒー, 橋',
+    customQTitle:'自分の質問を追加', customQCommonPh:'共通の質問', customQLiarPh:'嘘つきの質問', customQAddBtn:'追加', timerDurationLbl:'話し合いの時間',
+    historyTitle:'履歴', statsPlayedUnit:'ゲーム', statsOddUnit:'インポスターとして', statsCaughtUnit:'見破られた', clearHistoryBtn:'履歴を消去',
+    qrBtn:'開くためのQRコード', qrTitle:'スキャンして開く', qrCopyBtn:'リンクをコピー', qrCopied:'コピーしました!', qrOffline:'QRコードの生成にはインターネットが必要です。リンク:',
+    specialRolesLbl:'特別な役職', specialRolesSub:'他のプレイヤー1人について密かに知る「探偵」が追加されます',
+    detectiveCardLabel:'🔍 秘密の情報', detectiveInfoIsOdd:'{name}は本当にインポスターです。', detectiveInfoNotOdd:'{name}はインポスターではありません。', roleDetective:'探偵',
+    wordWas:'単語は:', qWas:'質問は:', impWereMany:'インポスターは:', impWereOne:'インポスターは:',
+    liarWereMany:'嘘つきは:', liarWereOne:'嘘つきは:', theirCardSaid:'カードにはこう書かれていました',
+    roleImpostor:'インポスター', roleCrew:'仲間', roleLiar:'嘘つき', roleTruth:'正直者',
+    playAgain:'同じメンバーでもう一度', backSetup:'設定に戻る',
+    secSettings:'設定', rulesTitle:'ゲームのルール', rulesToggle:'ルールを表示',
+    rulesBody:'1. モードを選びます — 単語または質問。\n2. プレイヤーを3〜10人追加し、インポスター/嘘つきの人数を選びます。\n3. 単語モードでは全員が同じ単語を受け取り、インポスターは何ももらえません(ヒントが有効な場合はカテゴリーのみ)。\n4. 質問モードでは全員が同じ質問を受け取り、嘘つきだけ違う質問を受け取ります。\n5. 各プレイヤーは順番にカードを開き、他の人に見えないように閉じます。\n6. 話し合いでは全員がヒントを出し、その後誰がインポスター/嘘つきか一緒に決めます。',
+    catObjects:'物', catNature:'自然', catTransport:'乗り物'
+  }
+};
+
+function defaultPlayers(lang){
+  const t = UI[lang];
+  return [1,2,3].map(n=>t.playerDefault+' '+n);
+}
+
+/* ---- persistence helpers ---- */
+function lsGet(key, fallback){
+  try{
+    const raw = localStorage.getItem(key);
+    if(raw===null) return fallback;
+    return JSON.parse(raw);
+  }catch(e){ return fallback; }
+}
+function lsSet(key, value){
+  try{ localStorage.setItem(key, JSON.stringify(value)); }catch(e){}
+}
+function saveNames(){ lsSet('impostor_names', state.players); }
+function saveScores(){ lsSet('impostor_scores', state.scores); }
+function saveHistory(){ lsSet('impostor_history', state.history); }
+function saveSpecialRoles(){ lsSet('impostor_specialroles', state.specialRolesEnabled); }
+function saveSound(){ lsSet('impostor_sound', state.soundEnabled); }
+function saveVibration(){ lsSet('impostor_vibration', state.vibrationEnabled); }
+function saveCustomWords(){ lsSet('impostor_customwords_'+state.lang, state.customWordsText); }
+function saveCustomQuestions(){ lsSet('impostor_customq_'+state.lang, state.customQuestions); }
+
+const savedNames = lsGet('impostor_names', null);
+
+let state = {
+  screen:'setup',
+  mode:'word',
+  lang:'ka',
+  players: (Array.isArray(savedNames) && savedNames.length>=3) ? savedNames : defaultPlayers('ka'),
+  numImpostors:1,
+  activeCats:['animals','food','professions'],
+  hintEnabled:false,
+  roles:[],
+  secretWord:'',
+  secretCategoryLabel:'',
+  commonQuestion:'',
+  liarQuestion:'',
+  passIndex:0,
+  revealed:false,
+  zoomed:false,
+  showRules:false,
+  langMenuOpen:false,
+  discussQRevealed:false,
+  soundEnabled: lsGet('impostor_sound', true),
+  vibrationEnabled: lsGet('impostor_vibration', true),
+  timerSeconds: 90,
+  timerRemaining: 90,
+  timerRunning: false,
+  scores: lsGet('impostor_scores', {}),
+  history: lsGet('impostor_history', []),
+  specialRolesEnabled: lsGet('impostor_specialroles', false),
+  detectiveIndex: -1,
+  detectiveTargetIndex: -1,
+  votes: [],
+  voteIndex: 0,
+  voteCounts: {},
+  caught: false,
+  customWordsText: lsGet('impostor_customwords_ka', ''),
+  customQuestions: lsGet('impostor_customq_ka', [])
+};
+
+const app = document.getElementById('app');
+
+function t(){ return UI[state.lang]; }
+
+/* ---- sound engine (Web Audio synth, no external assets) ---- */
+let audioCtx = null;
+function getAudioCtx(){
+  if(!state.soundEnabled) return null;
+  if(!audioCtx){
+    try{ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; }
+  }
+  if(audioCtx.state==='suspended'){ audioCtx.resume().catch(()=>{}); }
+  return audioCtx;
+}
+function playTone(freq, duration, type, vol){
+  const ctx = getAudioCtx();
+  if(!ctx) return;
+  try{
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type||'sine';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol||0.12, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
+    osc.connect(gain); gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + duration);
+  }catch(e){}
+}
+function sfxTap(){ playTone(600,.07,'sine',.07); }
+function sfxFlip(){ playTone(300,.16,'triangle',.09); setTimeout(()=>playTone(520,.14,'triangle',.07), 90); }
+function sfxNext(){ playTone(440,.09,'square',.06); }
+function sfxStart(){ playTone(523,.1,'sine',.1); setTimeout(()=>playTone(659,.12,'sine',.1),110); setTimeout(()=>playTone(784,.18,'sine',.1),220); }
+function sfxTick(){ playTone(880,.05,'square',.05); }
+function sfxTimeUp(){ playTone(220,.4,'sawtooth',.12); }
+function sfxVote(){ playTone(500,.08,'sine',.08); }
+function sfxWin(){ playTone(523,.12,'sine',.1); setTimeout(()=>playTone(659,.12,'sine',.1),100); setTimeout(()=>playTone(784,.22,'sine',.1),200); }
+
+/* ---- haptics ---- */
+function vibrate(pattern){
+  if(!state.vibrationEnabled) return;
+  try{ if(navigator.vibrate) navigator.vibrate(pattern); }catch(e){}
+}
+
+/* ---- confetti burst (used on results screen when the group wins) ---- */
+function fireConfetti(){
+  const colors = ['#e0332a','#ff6b57','#f0e4e2','#8f211c','#ffd166'];
+  const container = document.createElement('div');
+  container.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:200;overflow:hidden;';
+  document.body.appendChild(container);
+  for(let i=0;i<60;i++){
+    const p = document.createElement('div');
+    const size = 6+Math.random()*6;
+    p.style.cssText = `position:absolute; top:-20px; left:${Math.random()*100}%; width:${size}px; height:${size*0.4}px; background:${colors[Math.floor(Math.random()*colors.length)]}; opacity:${0.8+Math.random()*0.2}; transform:rotate(${Math.random()*360}deg); border-radius:2px;`;
+    const duration = 2200 + Math.random()*1800;
+    const drift = (Math.random()-0.5)*220;
+    try{
+      p.animate([
+        { transform:`translate(0,0) rotate(0deg)`, opacity:1 },
+        { transform:`translate(${drift}px, 100vh) rotate(${360+Math.random()*360}deg)`, opacity:0.9 }
+      ], { duration, easing:'cubic-bezier(.25,.46,.45,.94)', fill:'forwards' });
+    }catch(e){}
+    container.appendChild(p);
+  }
+  setTimeout(()=>{ try{ container.remove(); }catch(e){} }, 4200);
+}
+
+/* ---- QR share ---- */
+function openQR(){
+  const T = t();
+  const url = window.location.href;
+  const overlay = document.createElement('div');
+  overlay.className = 'qr-overlay';
+  overlay.innerHTML = `
+    <div class="qr-box" id="qrBox">
+      <img id="qrImg" alt="QR" width="220" height="220" style="display:block;"
+           src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(url)}">
+    </div>
+    <div class="qr-caption" id="qrCaption">${T.qrTitle}</div>
+    <button class="ghost-btn" id="qrCopyBtn" style="max-width:260px; margin-top:14px;">${T.qrCopyBtn}</button>
+  `;
+  overlay.addEventListener('click', (e)=>{ if(e.target===overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+
+  const img = document.getElementById('qrImg');
+  if(img) img.addEventListener('error', ()=>{
+    const box = document.getElementById('qrBox');
+    const caption = document.getElementById('qrCaption');
+    if(box) box.innerHTML = `<div style="max-width:240px; word-break:break-all; font-family:'JetBrains Mono',monospace; font-size:12px; color:#1a0605;">${escapeHtml(url)}</div>`;
+    if(caption) caption.textContent = T.qrOffline;
+  });
+
+  const copyBtn = document.getElementById('qrCopyBtn');
+  if(copyBtn) copyBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    const done = ()=>{ copyBtn.textContent = T.qrCopied; setTimeout(()=>{ copyBtn.textContent = T.qrCopyBtn; }, 1500); };
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done).catch(done);
+    } else {
+      done();
+    }
+  });
+}
+
+/* ---- discussion timer ---- */
+let timerInterval = null;
+function formatTime(s){
+  const m = Math.floor(s/60), sec = s%60;
+  return String(m).padStart(2,'0')+':'+String(sec).padStart(2,'0');
+}
+function updateTimerUI(){
+  const txt = document.getElementById('timerText');
+  const fill = document.getElementById('timerFill');
+  const btn = document.getElementById('timerToggleBtn');
+  if(txt) txt.textContent = formatTime(state.timerRemaining);
+  if(fill) fill.style.width = Math.max(0, 100*state.timerRemaining/state.timerSeconds)+'%';
+  if(btn) btn.textContent = state.timerRunning ? t().timerPauseBtn : t().timerStartBtn;
+}
+function startTimer(){
+  if(timerInterval) return;
+  state.timerRunning = true;
+  updateTimerUI();
+  timerInterval = setInterval(()=>{
+    state.timerRemaining -= 1;
+    if(state.timerRemaining <= 0){
+      state.timerRemaining = 0;
+      stopTimer();
+      sfxTimeUp();
+    } else if(state.timerRemaining <= 5){
+      sfxTick();
+    }
+    updateTimerUI();
+  }, 1000);
+}
+function stopTimer(){
+  if(timerInterval){ clearInterval(timerInterval); timerInterval = null; }
+  state.timerRunning = false;
+}
+function resetTimer(){
+  stopTimer();
+  state.timerRemaining = state.timerSeconds;
+  updateTimerUI();
+}
+
+const GLOBE_ICON = `<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.93 6H15.5a15.6 15.6 0 0 0-1.2-3.66A8.03 8.03 0 0 1 18.93 8zM12 4.06c.87 1.1 1.56 2.42 2.02 3.94H9.98c.46-1.52 1.15-2.84 2.02-3.94zM4.26 14A7.9 7.9 0 0 1 4 12c0-.69.09-1.36.26-2h3.86a17.2 17.2 0 0 0 0 4H4.26zm.81 2h3.43c.31 1.34.79 2.57 1.4 3.66A8.03 8.03 0 0 1 5.07 16zm3.43-8H5.07a8.03 8.03 0 0 1 4.83-3.66C9.29 5.43 8.81 6.66 8.5 8zM12 19.94c-.87-1.1-1.56-2.42-2.02-3.94h4.04c-.46 1.52-1.15 2.84-2.02 3.94zM14.34 14H9.66a15.05 15.05 0 0 1 0-4h4.68a15.05 15.05 0 0 1 0 4zm.16 5.66c.61-1.09 1.09-2.32 1.4-3.66h3.43a8.03 8.03 0 0 1-4.83 3.66zM15.9 14a17.2 17.2 0 0 0 0-4h3.86c.17.64.26 1.31.26 2s-.09 1.36-.26 2H15.9z"/></svg>`;
+
+function render(){
+  let html = ``;
+  html += `<button class="lang-btn" id="langBtn" aria-label="language">${GLOBE_ICON}</button>`;
+  if(state.screen==='setup'){
+    html += `<button class="rules-btn" id="rulesBtn" aria-label="rules">?</button>`;
+  }
+  if(state.langMenuOpen){
+    html += `<div class="lang-menu-backdrop" id="langMenuBackdrop"></div>`;
+    html += `<div class="lang-menu" id="langMenu">
+      ${LANGS.map(l=>`<div class="lang-chip ${state.lang===l?'on':''}" data-lang="${l}">${LANG_LABEL[l]}</div>`).join('')}
+    </div>`;
+  }
+  if(state.screen==='setup') html += renderSetup();
+  else if(state.screen==='pass') html += renderPass();
+  else if(state.screen==='discuss') html += renderDiscuss();
+  else if(state.screen==='voting') html += renderVoting();
+  else if(state.screen==='results') html += renderResults();
+  app.innerHTML = html;
+  bindEvents();
+}
+
+function renderSetup(){
+  const T = t();
+  const cats = CATEGORIES[state.lang];
+  const wordPool = state.activeCats.flatMap(c=>cats[c].words);
+  const maxImp = Math.max(1, state.players.length-2);
+  if(state.numImpostors > maxImp) state.numImpostors = maxImp;
+  const isWord = state.mode==='word';
+  const canStart = state.players.length>=3
+    && state.players.every(p=>p.trim().length>0)
+    && (isWord ? state.activeCats.length>0 : true);
+
+  return `
+    <div class="eyebrow">${T.eyebrow}</div>
+    <h1 class="brand">${T.brand}</h1>
+    <p class="tagline">${isWord ? T.taglineWord : T.taglineQ}</p>
+
+    <div class="mode-tabs">
+      <div class="mode-tab ${isWord?'on':''}" data-mode="word">${T.tabWord}<span class="sub">${T.tabWordSub}</span></div>
+      <div class="mode-tab ${!isWord?'on':''}" data-mode="question">${T.tabQ}<span class="sub">${T.tabQSub}</span></div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><span class="num">01</span> ${T.secPlayers}</h2>
+      <div id="playersList">
+        ${state.players.map((p,i)=>`
+          <div class="player-row">
+            <span class="idx">${i+1}</span>
+            <input type="text" data-idx="${i}" class="player-input" value="${escapeHtml(p)}" maxlength="16" placeholder="${T.namePh}">
+            ${state.players.length>3?`<button class="rm" data-rm="${i}" aria-label="remove">✕</button>`:''}
+          </div>`).join('')}
+      </div>
+      ${state.players.length<10?`<button class="add-player" id="addPlayer">${T.addPlayer}</button>`:''}
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><span class="num">02</span> ${isWord?T.secImpWord:T.secImpQ}</h2>
+      <div class="stepper">
+        <button id="impMinus" ${state.numImpostors<=1?'disabled':''}>−</button>
+        <span class="val">${state.numImpostors}</span>
+        <button id="impPlus" ${state.numImpostors>=maxImp?'disabled':''}>+</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">⏱️ ${T.timerDurationLbl}</h2>
+      <div class="stepper">
+        <button id="timerMinus" ${state.timerSeconds<=30?'disabled':''}>−</button>
+        <span class="val">${formatTime(state.timerSeconds)}</span>
+        <button id="timerPlus" ${state.timerSeconds>=600?'disabled':''}>+</button>
+      </div>
+    </div>
+
+    ${isWord ? `
+    <div class="card">
+      <h2 class="section-title"><span class="num">03</span> ${T.secCats}</h2>
+      <div class="chips">
+        ${CATEGORY_KEYS.map(key=>`
+          <div class="chip ${state.activeCats.includes(key)?'on':''}" data-cat="${key}">${cats[key].label}</div>
+        `).join('')}
+      </div>
+      <div class="warn">${state.activeCats.length===0?T.needCat:(wordPool.length+' '+T.wordsAvail)}</div>
+    </div>
+
+    <div class="card">
+      <div class="toggle-row">
+        <div>
+          <div class="lbl">${T.hintLbl}</div>
+          <div class="sub">${T.hintSub}</div>
+        </div>
+        <div class="switch ${state.hintEnabled?'on':''}" id="hintToggle"><div class="knob"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">✏️ ${T.customWordsLbl}</h2>
+      <textarea id="customWordsInput" class="custom-input" rows="2" placeholder="${T.customWordsPh}">${escapeHtml(state.customWordsText)}</textarea>
+    </div>
+    ` : `
+    <div class="card">
+      <h2 class="section-title"><span class="num">03</span> ${T.secHow}</h2>
+      <p class="help-p">${T.howText}</p>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">✏️ ${T.customQTitle}</h2>
+      <input type="text" id="customQCommon" class="custom-input" placeholder="${T.customQCommonPh}">
+      <input type="text" id="customQLiar" class="custom-input" style="margin-top:8px;" placeholder="${T.customQLiarPh}">
+      <button class="add-player" id="addCustomQ" style="margin-top:8px;">${T.customQAddBtn}</button>
+      ${state.customQuestions.length ? `
+      <div style="margin-top:10px;">
+        ${state.customQuestions.map((q,i)=>`
+          <div class="player-row">
+            <span class="idx">${i+1}</span>
+            <span style="flex:1; font-size:13px; color:var(--paper-dim);">${escapeHtml(q.common)}</span>
+            <button class="rm" data-rmq="${i}" aria-label="remove">✕</button>
+          </div>`).join('')}
+      </div>` : ''}
+    </div>
+    `}
+
+    <div class="card">
+      <div class="toggle-row">
+        <div>
+          <div class="lbl">${T.soundLbl}</div>
+          <div class="sub">${T.soundSub}</div>
+        </div>
+        <div class="switch ${state.soundEnabled?'on':''}" id="soundToggle"><div class="knob"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toggle-row">
+        <div>
+          <div class="lbl">${T.vibrationLbl}</div>
+          <div class="sub">${T.vibrationSub}</div>
+        </div>
+        <div class="switch ${state.vibrationEnabled?'on':''}" id="vibrationToggle"><div class="knob"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toggle-row">
+        <div>
+          <div class="lbl">🕵️ ${T.specialRolesLbl}</div>
+          <div class="sub">${T.specialRolesSub}</div>
+        </div>
+        <div class="switch ${state.specialRolesEnabled?'on':''}" id="specialRolesToggle"><div class="knob"></div></div>
+      </div>
+    </div>
+
+    ${Object.keys(state.scores).length ? `
+    <div class="card">
+      <h2 class="section-title">🏆 ${T.scoreboardTitle}</h2>
+      ${Object.entries(state.scores).sort((a,b)=>b[1]-a[1]).map(([name,pts])=>`
+        <div class="roster-row">
+          <span class="rname">${escapeHtml(name)}</span>
+          <span class="rrole safe">${pts} ${T.scoreUnit}</span>
+        </div>
+      `).join('')}
+    </div>
+    ` : ''}
+
+    ${state.history.length ? (()=>{ const stats = computeStats(); return `
+    <div class="card">
+      <h2 class="section-title">📊 ${T.historyTitle}</h2>
+      ${Object.entries(stats).map(([name,s])=>`
+        <div class="roster-row">
+          <span class="rname">${escapeHtml(name)}</span>
+          <span class="rrole safe" style="font-size:11px;">${s.played} ${T.statsPlayedUnit} · ${s.odd} ${T.statsOddUnit} · ${s.caught}/${s.odd} ${T.statsCaughtUnit}</span>
+        </div>
+      `).join('')}
+      <button class="ghost-btn" id="clearHistoryBtn" style="margin-top:10px;">${T.clearHistoryBtn}</button>
+    </div>
+    `; })() : ''}
+
+    <button class="ghost-btn" id="qrBtn">📱 ${T.qrBtn}</button>
+
+    <button class="ghost-btn" id="rulesToggle">${T.rulesToggle}</button>
+    ${state.showRules ? `
+    <div class="card" id="rulesCard" style="margin-top:14px;">
+      <h2 class="section-title">📜 ${T.rulesTitle}</h2>
+      <p class="help-p" style="white-space:pre-line;">${escapeHtml(T.rulesBody)}</p>
+    </div>` : ''}
+
+    <button class="primary-btn" id="startBtn" ${canStart?'':'disabled'}>${T.start}</button>
+    <div class="warn">${state.players.length<3?T.need3:''}</div>
+
+    <footer class="credit">${T.footer}</footer>
+  `;
+}
+
+function renderPass(){
+  const T = t();
+  const i = state.passIndex;
+  const name = state.players[i];
+  const isWord = state.mode==='word';
+  const isImp = isWord && state.roles[i]==='impostor';
+
+  let roleLabel, wordText, descText, backDanger;
+  if(isWord){
+    roleLabel = isImp ? T.roleYouAre : T.roleYourWord;
+    wordText = isImp ? T.impostorWord : state.secretWord;
+    descText = isImp
+      ? (state.hintEnabled ? T.descImpHint + ': ' + state.secretCategoryLabel + T.descImpHintEnd : T.descImpNoHint)
+      : T.descCrew;
+    backDanger = isImp;
+  } else {
+    const q = state.roles[i]==='liar' ? state.liarQuestion : state.commonQuestion;
+    roleLabel = T.roleYourQ;
+    wordText = q;
+    descText = T.descQ;
+    backDanger = false;
+  }
+
+  let detectiveNote = '';
+  if(i === state.detectiveIndex){
+    const oddRoleName = isWord ? 'impostor' : 'liar';
+    const targetName = state.players[state.detectiveTargetIndex];
+    const targetIsOdd = state.roles[state.detectiveTargetIndex] === oddRoleName;
+    const template = targetIsOdd ? T.detectiveInfoIsOdd : T.detectiveInfoNotOdd;
+    detectiveNote = template.replace('{name}', escapeHtml(targetName));
+  }
+
+  return `
+    <div class="pass-wrap">
+      <div class="progress-dots">
+        ${state.players.map((_,idx)=>`<span class="${idx<i?'done':idx===i?'active':''}"></span>`).join('')}
+      </div>
+      <div class="pass-caption">${state.revealed? T.passCaptionRevealed : T.passCaptionHand + ' ' + name}</div>
+
+      <div class="seal-card">
+        <div class="seal-inner ${state.revealed?'flipped':''}" id="sealInner">
+          <div class="seal-face seal-front" id="sealFront">
+            <div class="wax">🔒</div>
+            <div class="to">${T.cardTo}</div>
+            <div class="name">${escapeHtml(name)}</div>
+            <div class="hint">${T.tapOpen}</div>
+          </div>
+          <div class="seal-face seal-back ${backDanger?'is-impostor':''}" id="sealBack">
+            <div class="role-label">${roleLabel}</div>
+            <div class="word" style="${isWord?'':'font-size:21px;'}">${escapeHtml(wordText)}</div>
+            <div class="desc">${descText}</div>
+            ${detectiveNote ? `<div class="detective-note">${T.detectiveCardLabel}<br>${detectiveNote}</div>` : ''}
+          </div>
+        </div>
+      </div>
+
+      ${state.revealed
+        ? `<button class="primary-btn" id="nextPlayer">${i<state.players.length-1?T.nextPlayer:T.nextDiscuss}</button>`
+        : ``
+      }
+    </div>
+  `;
+}
+
+function renderDiscuss(){
+  const T = t();
+  const isWord = state.mode==='word';
+  return `
+    <div class="center-wrap">
+      <div class="big-icon">🕯️</div>
+      <h2>${T.discussTitle}</h2>
+      <p>${T.discussText}</p>
+
+      <div class="timer-box">
+        <div class="timer-text" id="timerText">${formatTime(state.timerRemaining)}</div>
+        <div class="timer-track"><div class="timer-fill" id="timerFill" style="width:${Math.max(0,100*state.timerRemaining/state.timerSeconds)}%;"></div></div>
+        <div class="timer-controls">
+          <button class="ghost-btn timer-btn" id="timerToggleBtn">${state.timerRunning ? T.timerPauseBtn : T.timerStartBtn}</button>
+          <button class="ghost-btn timer-btn" id="timerResetBtn">${T.timerResetBtn}</button>
+        </div>
+      </div>
+
+      ${!isWord ? (
+        state.discussQRevealed ? `
+        <div class="discuss-question-box">
+          <div class="dq-label">${T.discussQLabel}</div>
+          <div class="dq-text">${escapeHtml(state.commonQuestion)}</div>
+        </div>
+        ` : `
+        <button class="ghost-btn" id="revealQBtn" style="margin-top:0; margin-bottom:22px;">${T.discussQBtn}</button>
+        `
+      ) : ''}
+      <button class="primary-btn" id="toVoting">${T.startVoteBtn}</button>
+    </div>
+  `;
+}
+
+function renderVoting(){
+  const T = t();
+  const i = state.voteIndex;
+  const voterName = state.players[i];
+  return `
+    <div class="pass-wrap">
+      <div class="progress-dots">
+        ${state.players.map((_,idx)=>`<span class="${idx<i?'done':idx===i?'active':''}"></span>`).join('')}
+      </div>
+      <div class="pass-caption">${T.passCaptionHand} ${escapeHtml(voterName)}</div>
+      <div class="vote-card">
+        <div class="vote-question">${T.votingQuestion}</div>
+        <div class="vote-options">
+          ${state.players.map((p,idx)=> idx===i ? '' : `<button class="vote-option" data-vote="${idx}">${escapeHtml(p)}</button>`).join('')}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function computeStats(){
+  const stats = {};
+  state.history.forEach(round=>{
+    round.players.forEach(p=>{
+      if(!stats[p.name]) stats[p.name] = {played:0, odd:0, caught:0};
+      stats[p.name].played += 1;
+      if(p.odd){
+        stats[p.name].odd += 1;
+        if(round.caught) stats[p.name].caught += 1;
+      }
+    });
+  });
+  return stats;
+}
+
+function tallyAndScore(){
+  const counts = {};
+  state.players.forEach((_,i)=>counts[i]=0);
+  state.votes.forEach(v=>{ counts[v] = (counts[v]||0)+1; });
+  let maxCount=-1, topIdx=-1, tie=false;
+  Object.keys(counts).forEach(idxStr=>{
+    const idx = +idxStr;
+    if(counts[idx] > maxCount){ maxCount=counts[idx]; topIdx=idx; tie=false; }
+    else if(counts[idx]===maxCount && maxCount>0){ tie=true; }
+  });
+  const isWord = state.mode==='word';
+  const oddRole = isWord ? 'impostor' : 'liar';
+  const caught = !tie && maxCount>0 && state.roles[topIdx]===oddRole;
+  state.players.forEach((name,i)=>{
+    const isOdd = state.roles[i]===oddRole;
+    state.scores[name] = state.scores[name] || 0;
+    if(isOdd && !caught) state.scores[name] += 2;
+    if(!isOdd && caught) state.scores[name] += 1;
+  });
+  saveScores();
+  state.voteCounts = counts;
+  state.caught = caught;
+
+  state.history.push({
+    ts: Date.now(),
+    mode: state.mode,
+    caught: caught,
+    players: state.players.map((name,i)=>({ name, odd: state.roles[i]===oddRole }))
+  });
+  if(state.history.length > 200) state.history = state.history.slice(-200);
+  saveHistory();
+}
+
+function renderResults(){
+  const T = t();
+  const isWord = state.mode==='word';
+  const oddRole = isWord ? 'impostor' : 'liar';
+  const oddNames = state.players.filter((_,i)=>state.roles[i]===oddRole);
+
+  const headline = isWord
+    ? `${T.wordWas} ${escapeHtml(state.secretWord)}`
+    : `${T.qWas} ${escapeHtml(state.commonQuestion)}`;
+  const subline = isWord
+    ? `${oddNames.length>1?T.impWereMany:T.impWereOne} ${oddNames.map(escapeHtml).join(', ')}`
+    : `${oddNames.length>1?T.liarWereMany:T.liarWereOne} ${oddNames.map(escapeHtml).join(', ')} — ${T.theirCardSaid}: „${escapeHtml(state.liarQuestion)}“`;
+
+  const resultMsg = state.caught ? T.roundWinMsg : T.roundLoseMsg;
+
+  return `
+    <div class="center-wrap">
+      <div class="big-icon">${state.caught ? '🎉' : '🃏'}</div>
+      <h2>${resultMsg}</h2>
+      <p>${headline}</p>
+      <p>${subline}</p>
+      <div class="roster">
+        ${state.players.map((p,i)=>`
+          <div class="roster-row">
+            <span class="rname">${i===state.detectiveIndex?'🕵️ ':''}${escapeHtml(p)}</span>
+            <span class="rrole ${state.roles[i]===oddRole?'imp':'safe'}">${state.roles[i]===oddRole?(isWord?T.roleImpostor:T.roleLiar):(isWord?T.roleCrew:T.roleTruth)} · ${T.voteResultsLabel} ${(state.voteCounts&&state.voteCounts[i])||0}</span>
+          </div>
+        `).join('')}
+      </div>
+      ${Object.keys(state.scores).length ? `
+      <div class="roster" style="margin-top:14px;">
+        <div class="roster-row"><span class="rname">🏆 ${T.scoreboardTitle}</span><span></span></div>
+        ${Object.entries(state.scores).sort((a,b)=>b[1]-a[1]).map(([name,pts])=>`
+          <div class="roster-row">
+            <span class="rname">${escapeHtml(name)}</span>
+            <span class="rrole safe">${pts} ${T.scoreUnit}</span>
+          </div>
+        `).join('')}
+      </div>` : ''}
+      <button class="primary-btn" id="playAgain">${T.playAgain}</button>
+      <button class="ghost-btn" id="backSetup">${T.backSetup}</button>
+    </div>
+  `;
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+/* ---- hardened random selection: unbiased sampling without replacement ---- */
+function pickRandomSubset(n, k){
+  const pool = [...Array(n).keys()];
+  const picked = [];
+  for(let c=0;c<k;c++){
+    const r = Math.floor(Math.random()*pool.length);
+    picked.push(pool[r]);
+    pool.splice(r,1);
+  }
+  return new Set(picked);
+}
+
+function startGame(){
+  const isWord = state.mode==='word';
+
+  if(isWord){
+    const cats = CATEGORIES[state.lang];
+    const wordPool = state.activeCats.flatMap(c=>cats[c].words);
+    const customWords = state.customWordsText.split(',').map(w=>w.trim()).filter(Boolean);
+    const fullPool = wordPool.concat(customWords);
+    const catKey = state.activeCats[Math.floor(Math.random()*state.activeCats.length)];
+    state.secretWord = fullPool[Math.floor(Math.random()*fullPool.length)];
+    state.secretCategoryLabel = customWords.includes(state.secretWord) && !wordPool.includes(state.secretWord)
+      ? t().customWordsLbl
+      : cats[catKey].label;
+  } else {
+    const sets = QUESTION_SETS[state.lang].concat(state.customQuestions);
+    const set = sets[Math.floor(Math.random()*sets.length)];
+    state.commonQuestion = set.common;
+    state.liarQuestion = set.liar;
+  }
+
+  const n = state.players.length;
+  const oddSet = pickRandomSubset(n, state.numImpostors);
+  const oddRoleName = isWord ? 'impostor' : 'liar';
+  state.roles = state.players.map((_,i)=> oddSet.has(i) ? oddRoleName : (isWord?'crew':'truth'));
+
+  if(state.specialRolesEnabled){
+    const crewIndices = state.players.map((_,i)=>i).filter(i=>state.roles[i]!==oddRoleName);
+    if(crewIndices.length>=2){
+      const detIdx = crewIndices[Math.floor(Math.random()*crewIndices.length)];
+      const targetPool = state.players.map((_,i)=>i).filter(i=>i!==detIdx);
+      const targetIdx = targetPool[Math.floor(Math.random()*targetPool.length)];
+      state.detectiveIndex = detIdx;
+      state.detectiveTargetIndex = targetIdx;
+    } else {
+      state.detectiveIndex = -1;
+      state.detectiveTargetIndex = -1;
+    }
+  } else {
+    state.detectiveIndex = -1;
+    state.detectiveTargetIndex = -1;
+  }
+
+  state.passIndex = 0;
+  state.revealed = false;
+  state.zoomed = false;
+  state.discussQRevealed = false;
+  state.votes = [];
+  state.voteIndex = 0;
+  stopTimer();
+  state.timerRemaining = state.timerSeconds;
+  state.screen = 'pass';
+  render();
+}
+
+function newRoundSamePlayers(){
+  startGame();
+}
+
+function bindEvents(){
+  const langBtn = document.getElementById('langBtn');
+  if(langBtn) langBtn.addEventListener('click', (e)=>{
+    e.stopPropagation();
+    state.langMenuOpen = !state.langMenuOpen;
+    render();
+  });
+  const rulesBtn = document.getElementById('rulesBtn');
+  if(rulesBtn) rulesBtn.addEventListener('click', ()=>{
+    state.showRules = true;
+    render();
+    const rulesCard = document.getElementById('rulesCard');
+    if(rulesCard) rulesCard.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  const langBackdrop = document.getElementById('langMenuBackdrop');
+  if(langBackdrop) langBackdrop.addEventListener('click', ()=>{
+    state.langMenuOpen = false;
+    render();
+  });
+  document.querySelectorAll('[data-lang]').forEach(chip=>{
+    chip.addEventListener('click', e=>{
+      const newLang = e.currentTarget.dataset.lang;
+      state.langMenuOpen = false;
+      if(newLang===state.lang){ render(); return; }
+      const oldDefaults = defaultPlayers(state.lang);
+      state.players = state.players.map((p,i)=> p===oldDefaults[i] ? null : p);
+      state.lang = newLang;
+      const newDefaults = defaultPlayers(newLang);
+      state.players = state.players.map((p,i)=> p===null ? (newDefaults[i] || (UI[newLang].playerDefault+' '+(i+1))) : p);
+      if(!state.activeCats.length) state.activeCats=['animals','food','professions'];
+      state.customWordsText = lsGet('impostor_customwords_'+newLang, '');
+      state.customQuestions = lsGet('impostor_customq_'+newLang, []);
+      render();
+    });
+  });
+
+  if(state.screen==='setup'){
+    document.querySelectorAll('[data-mode]').forEach(tab=>{
+      tab.addEventListener('click', e=>{
+        state.mode = e.currentTarget.dataset.mode;
+        sfxTap();
+        render();
+      });
+    });
+    document.querySelectorAll('.player-input').forEach(inp=>{
+      inp.addEventListener('input', e=>{
+        state.players[+e.target.dataset.idx] = e.target.value;
+        saveNames();
+      });
+    });
+    document.querySelectorAll('[data-rm]').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        state.players.splice(+e.currentTarget.dataset.rm,1);
+        saveNames();
+        render();
+      });
+    });
+    const addBtn = document.getElementById('addPlayer');
+    if(addBtn) addBtn.addEventListener('click', ()=>{
+      state.players.push(t().playerDefault + ' ' + (state.players.length+1));
+      saveNames();
+      render();
+    });
+    const impMinus = document.getElementById('impMinus');
+    const impPlus = document.getElementById('impPlus');
+    if(impMinus) impMinus.addEventListener('click', ()=>{ state.numImpostors=Math.max(1,state.numImpostors-1); sfxTap(); render(); });
+    if(impPlus) impPlus.addEventListener('click', ()=>{ state.numImpostors+=1; sfxTap(); render(); });
+    const timerMinus = document.getElementById('timerMinus');
+    const timerPlus = document.getElementById('timerPlus');
+    if(timerMinus) timerMinus.addEventListener('click', ()=>{
+      state.timerSeconds = Math.max(30, state.timerSeconds-15);
+      state.timerRemaining = state.timerSeconds;
+      sfxTap();
+      render();
+    });
+    if(timerPlus) timerPlus.addEventListener('click', ()=>{
+      state.timerSeconds = Math.min(600, state.timerSeconds+15);
+      state.timerRemaining = state.timerSeconds;
+      sfxTap();
+      render();
+    });
+    document.querySelectorAll('[data-cat]').forEach(chip=>{
+      chip.addEventListener('click', e=>{
+        const cat = e.currentTarget.dataset.cat;
+        if(state.activeCats.includes(cat)) state.activeCats = state.activeCats.filter(c=>c!==cat);
+        else state.activeCats.push(cat);
+        sfxTap();
+        render();
+      });
+    });
+    const hintToggle = document.getElementById('hintToggle');
+    if(hintToggle) hintToggle.addEventListener('click', ()=>{ state.hintEnabled=!state.hintEnabled; sfxTap(); render(); });
+    const soundToggle = document.getElementById('soundToggle');
+    if(soundToggle) soundToggle.addEventListener('click', ()=>{
+      state.soundEnabled=!state.soundEnabled;
+      saveSound();
+      if(state.soundEnabled) sfxTap();
+      render();
+    });
+    const vibrationToggle = document.getElementById('vibrationToggle');
+    if(vibrationToggle) vibrationToggle.addEventListener('click', ()=>{
+      state.vibrationEnabled=!state.vibrationEnabled;
+      saveVibration();
+      if(state.vibrationEnabled) vibrate(30);
+      render();
+    });
+    const specialRolesToggle = document.getElementById('specialRolesToggle');
+    if(specialRolesToggle) specialRolesToggle.addEventListener('click', ()=>{
+      state.specialRolesEnabled=!state.specialRolesEnabled;
+      saveSpecialRoles();
+      sfxTap();
+      render();
+    });
+    const customWordsInput = document.getElementById('customWordsInput');
+    if(customWordsInput) customWordsInput.addEventListener('input', e=>{
+      state.customWordsText = e.target.value;
+      saveCustomWords();
+    });
+    const addCustomQ = document.getElementById('addCustomQ');
+    if(addCustomQ) addCustomQ.addEventListener('click', ()=>{
+      const c = document.getElementById('customQCommon');
+      const l = document.getElementById('customQLiar');
+      const cv = c ? c.value.trim() : '';
+      const lv = l ? l.value.trim() : '';
+      if(cv && lv){
+        state.customQuestions.push({common:cv, liar:lv});
+        saveCustomQuestions();
+        sfxTap();
+        render();
+      }
+    });
+    document.querySelectorAll('[data-rmq]').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        state.customQuestions.splice(+e.currentTarget.dataset.rmq,1);
+        saveCustomQuestions();
+        render();
+      });
+    });
+    const startBtn = document.getElementById('startBtn');
+    if(startBtn) startBtn.addEventListener('click', ()=>{ sfxStart(); startGame(); });
+    const rulesToggle = document.getElementById('rulesToggle');
+    if(rulesToggle) rulesToggle.addEventListener('click', ()=>{ state.showRules=!state.showRules; render(); });
+    const qrBtn = document.getElementById('qrBtn');
+    if(qrBtn) qrBtn.addEventListener('click', openQR);
+    const clearHistoryBtn = document.getElementById('clearHistoryBtn');
+    if(clearHistoryBtn) clearHistoryBtn.addEventListener('click', ()=>{
+      if(window.confirm(t().clearHistoryBtn+'?')){
+        state.history = [];
+        saveHistory();
+        render();
+      }
+    });
+  }
+  else if(state.screen==='pass'){
+    const inner = document.getElementById('sealInner');
+    const front = document.getElementById('sealFront');
+    if(front) front.addEventListener('click', ()=>{
+      if(state.revealed) return;
+      sfxFlip();
+      vibrate(25);
+      if(inner){
+        inner.classList.add('flipped');
+        inner.addEventListener('transitionend', ()=>{
+          state.revealed = true;
+          render();
+        }, {once:true});
+      } else {
+        state.revealed = true;
+        render();
+      }
+    });
+    const nextBtn = document.getElementById('nextPlayer');
+    if(nextBtn) nextBtn.addEventListener('click', ()=>{
+      sfxNext();
+      vibrate(15);
+      if(state.passIndex < state.players.length-1){
+        state.passIndex += 1;
+        state.revealed = false;
+        render();
+      } else {
+        state.timerRemaining = state.timerSeconds;
+        state.screen = 'discuss';
+        render();
+      }
+    });
+  }
+  else if(state.screen==='discuss'){
+    const toVoting = document.getElementById('toVoting');
+    if(toVoting) toVoting.addEventListener('click', ()=>{
+      stopTimer();
+      state.votes = [];
+      state.voteIndex = 0;
+      state.screen='voting';
+      render();
+    });
+    const revealQBtn = document.getElementById('revealQBtn');
+    if(revealQBtn) revealQBtn.addEventListener('click', ()=>{ state.discussQRevealed = true; sfxTap(); render(); });
+    const timerToggleBtn = document.getElementById('timerToggleBtn');
+    if(timerToggleBtn) timerToggleBtn.addEventListener('click', ()=>{
+      if(state.timerRunning){ stopTimer(); } else { startTimer(); }
+      render();
+    });
+    const timerResetBtn = document.getElementById('timerResetBtn');
+    if(timerResetBtn) timerResetBtn.addEventListener('click', ()=>{ resetTimer(); render(); });
+  }
+  else if(state.screen==='voting'){
+    document.querySelectorAll('[data-vote]').forEach(btn=>{
+      btn.addEventListener('click', e=>{
+        const votedIdx = +e.currentTarget.dataset.vote;
+        state.votes.push(votedIdx);
+        sfxVote();
+        vibrate(20);
+        if(state.voteIndex < state.players.length-1){
+          state.voteIndex += 1;
+          render();
+        } else {
+          tallyAndScore();
+          state.screen = 'results';
+          render();
+          if(state.caught){ sfxWin(); vibrate([40,60,40,60,80]); fireConfetti(); }
+        }
+      });
+    });
+  }
+  else if(state.screen==='results'){
+    const again = document.getElementById('playAgain');
+    if(again) again.addEventListener('click', newRoundSamePlayers);
+    const back = document.getElementById('backSetup');
+    if(back) back.addEventListener('click', ()=>{ state.screen='setup'; render(); });
+  }
+}
+
+render();</script>
+</body>
+</html>
